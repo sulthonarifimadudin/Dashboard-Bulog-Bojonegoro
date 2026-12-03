@@ -30,9 +30,14 @@ CREATE TABLE IF NOT EXISTS public.gkp_etl_runs (
 CREATE INDEX IF NOT EXISTS idx_gkp_etl_runs_id_desc ON public.gkp_etl_runs (id DESC);
 CREATE INDEX IF NOT EXISTS idx_gkp_snapshots_id_desc ON public.gkp_snapshots (id DESC);
 
--- Aktifkan RLS agar tabel tidak bisa diakses langsung dari anon key publik.
--- Backend Vercel memakai SUPABASE_SERVICE_ROLE_KEY yang otomatis bypass RLS.
+-- Aktifkan RLS agar tabel tidak bisa diakses langsung dari anon/publishable key publik.
+-- Backend Vercel memakai SUPABASE_SERVICE_ROLE_KEY (role service_role) yang bypass RLS.
 ALTER TABLE public.gkp_snapshots ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.gkp_current_snapshot ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.gkp_etl_runs ENABLE ROW LEVEL SECURITY;
+
+-- Pastikan role service_role memiliki izin penuh ke tabel & sequence (wajib pada Supabase terbaru)
+GRANT USAGE ON SCHEMA public TO service_role;
+GRANT ALL PRIVILEGES ON TABLE public.gkp_snapshots, public.gkp_current_snapshot, public.gkp_etl_runs TO service_role;
+GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO service_role;
 
