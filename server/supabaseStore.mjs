@@ -141,6 +141,21 @@ export class SupabaseStore {
     }).catch(() => {});
   }
 
+  async currentHash() {
+    const rows = await this.req('gkp_current_snapshot?id=eq.1&select=gkp_snapshots(content_hash)');
+    return rows?.[0]?.gkp_snapshots?.content_hash || null;
+  }
+
+  async touchLastSuccess() {
+    const time = new Date().toISOString();
+    await this.req('gkp_current_snapshot?id=eq.1', {
+      method: 'PATCH',
+      prefer: 'return=minimal',
+      body: { last_success: time }
+    });
+    return time;
+  }
+
   async getCurrent() {
     const rows = await this.req('gkp_current_snapshot?id=eq.1&select=gkp_snapshots(payload)');
     return rows?.[0]?.gkp_snapshots?.payload || null;

@@ -1,4 +1,6 @@
 .env
+.env.local
+.env.vercel
 secrets/*
 !secrets/README.md
 data/source/*

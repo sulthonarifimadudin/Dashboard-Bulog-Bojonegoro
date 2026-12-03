@@ -46,6 +46,7 @@ export function loadConfig(overrides = {}) {
     locationCache: readOptional('locations.json', { locations: [] }).locations || [], warehouseRegistry: read('warehouses.json'),
     detailChecks: env.ENABLE_DETAIL_CHECKS !== 'false',
     authRequired: env.AUTH_REQUIRED === 'true',
+    autoSyncSeconds: Math.max(5, Number(env.AUTO_SYNC_SECONDS || 10)),
     authSecret: env.AUTH_SECRET || 'bulog-gkp-portal-local-secret-2026',
     cronSecret: env.CRON_SECRET || '',
     syncSecret: env.SYNC_SECRET || env.CRON_SECRET || '',

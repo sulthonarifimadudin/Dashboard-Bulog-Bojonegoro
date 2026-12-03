@@ -26,9 +26,10 @@ export class Pipeline {
   release(){if(!this.lockToken)return;try{const lock=JSON.parse(fs.readFileSync(this.lockPath,'utf8'));if(lock.token===this.lockToken)fs.unlinkSync(this.lockPath);}catch{}this.lockToken=null;}
   async run(trigger='manual'){
     if(this.busy)throw new Error('ETL sedang berjalan.');
-    this.acquire();this.busy=true;this.stage='extract';const start=Date.now();let runId;
+    this.acquire();this.busy=true;this.stage='extract';const start=Date.now();let runId=null;
+    const isSilentAuto=trigger==='auto'&&typeof this.store.currentHash==='function'&&typeof this.store.touchLastSuccess==='function';
     try{
-      runId=await this.store.beginRun(this.config.mode,trigger);
+      if(!isSilentAuto)runId=await this.store.beginRun(this.config.mode,trigger);
       let dataset;
       if(this.config.mode==='gsheets_live'){
         this.stage='extract';
@@ -44,7 +45,16 @@ export class Pipeline {
         }
       }
       this.stage='load';
-      const status=await this.store.publish(dataset,runId,Date.now()-start);return{status,runId,partners:dataset.partners.length,issues:dataset.issues.length,durationMs:Date.now()-start};
+      if(isSilentAuto){
+        const prevHash=await this.store.currentHash();
+        if(prevHash&&prevHash===dataset.contentHash){
+          await this.store.touchLastSuccess();
+          return{status:'unchanged',runId:null,partners:dataset.partners.length,issues:dataset.issues.length,durationMs:Date.now()-start,dataset};
+        }
+        runId=await this.store.beginRun(this.config.mode,trigger);
+      }
+      const status=await this.store.publish(dataset,runId,Date.now()-start);
+      return{status,runId,partners:dataset.partners.length,issues:dataset.issues.length,durationMs:Date.now()-start,dataset};
     }catch(e){if(runId)await this.store.fail(runId,e.message,Date.now()-start);throw e;}
     finally{this.busy=false;this.stage='idle';this.release();}
   }

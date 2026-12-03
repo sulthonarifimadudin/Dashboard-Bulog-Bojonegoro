@@ -180,13 +180,17 @@ export function createRequestHandler(config, store, pipeline, getPort = () => co
 
       if (url.pathname === '/api/state' && req.method === 'GET') {
         let dataset = await store.getCurrent();
-        // On cloud first boot when Supabase table is still empty, run initial sync automatically
-        if (!dataset && config.isCloud && !pipeline.busy) {
+        const lastSuccess = await store.lastSuccess();
+        const ageMs = lastSuccess ? Date.now() - Date.parse(lastSuccess) : Infinity;
+        const needsAutoSync = config.isCloud && config.mode === 'gsheets_live' && (!dataset || ageMs >= (config.autoSyncSeconds || 10) * 1000);
+
+        if (needsAutoSync && !pipeline.busy) {
           try {
-            await pipeline.run('initial');
-            dataset = await store.getCurrent();
+            const resSync = await pipeline.run(dataset ? 'auto' : 'initial');
+            if (resSync?.dataset) dataset = resSync.dataset;
+            else dataset = await store.getCurrent();
           } catch (e) {
-            console.error('[ETL initial]', e.message);
+            console.error('[ETL auto]', e.message);
           }
         }
         const status = await pipeline.statusAsync();
