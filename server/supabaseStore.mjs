@@ -14,9 +14,10 @@ export class SupabaseStore {
   async req(pathWithQuery, { method = 'GET', body = null, prefer = null } = {}) {
     const headers = {
       apikey: this.key,
-      Authorization: `Bearer ${this.key}`,
       Accept: 'application/json'
     };
+    // New sb_secret_ keys are not JWTs (use apikey only); legacy service_role JWTs use both apikey & Bearer
+    if (!this.key.startsWith('sb_')) headers.Authorization = `Bearer ${this.key}`;
     if (body !== null) headers['Content-Type'] = 'application/json';
     if (prefer) headers.Prefer = prefer;
 
