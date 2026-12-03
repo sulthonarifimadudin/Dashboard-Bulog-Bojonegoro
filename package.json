@@ -5,7 +5,7 @@
   "type": "module",
   "description": "Dashboard GKP lokal v2: profil, kapasitas, WhatsApp, peta dan persediaan per gudang.",
   "engines": {
-    "node": ">=22.16.0"
+    "node": "22.x"
   },
   "scripts": {
     "dev": "node scripts/start.mjs",
