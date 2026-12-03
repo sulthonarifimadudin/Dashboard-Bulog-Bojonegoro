@@ -1,0 +1,23 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "outputDirectory": "public",
+  "functions": {
+    "api/index.mjs": {
+      "maxDuration": 30,
+      "includeFiles": "{config/**,server/**,data/runtime/clean-dataset-template.json}"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "/api/index.mjs?__path=:path*"
+    }
+  ],
+  "crons": [
+    {
+      "path": "/api/cron-sync",
+      "schedule": "0 1 * * *"
+    }
+  ]
+}
+

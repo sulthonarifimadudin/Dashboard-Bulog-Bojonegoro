@@ -1,0 +1,146 @@
+{
+  "title": "Portal Dashboard Operasional BULOG",
+  "subtitle": "Pusat kendali terintegrasi lintas divisi dan proses bisnis",
+  "divisions": [
+    {
+      "id": "operasi",
+      "name": "Divisi Operasi",
+      "short": "OPS",
+      "description": "Pengolahan gabah, rendemen mitra, pengendalian hasil samping, dan operasional gudang.",
+      "processes": [
+        {
+          "id": "gkp-monitor",
+          "name": "Monitoring Pengolahan & Rendemen GKP 2026",
+          "description": "Pantau realisasi pengolahan GKP, rendemen HGL, persediaan hasil samping (Bekatul & Menir), gudang, dan peta 41 mitra secara real-time.",
+          "status": "active",
+          "route": "#/dashboard",
+          "badge": "Live · 41 Mitra"
+        },
+        {
+          "id": "ops-gudang-nasional",
+          "name": "Monitoring Stok & Pergerakan Gudang",
+          "description": "Rekapitulasi kapasitas gudang, mutasi harian masuk/keluar, dan pemantauan umur stok.",
+          "status": "planned",
+          "badge": "Segera Hadir"
+        },
+        {
+          "id": "ops-distribusi",
+          "name": "Monitoring Penyaluran & Distribusi",
+          "description": "Pelacakan realisasi penyaluran beras, SPHP, dan bantuan pangan per wilayah.",
+          "status": "planned",
+          "badge": "Segera Hadir"
+        }
+      ]
+    },
+    {
+      "id": "pengadaan",
+      "name": "Divisi Pengadaan",
+      "short": "PGD",
+      "description": "Penyerapan gabah/beras dalam negeri, kontrak mitra pengadaan, dan realisasi target pembelian.",
+      "processes": [
+        {
+          "id": "pgd-penyerapan",
+          "name": "Monitoring Realisasi Pengadaan Gabah/Beras",
+          "description": "Capaian penyerapan harian terhadap target pengadaan per kantor wilayah dan cabang.",
+          "status": "planned",
+          "badge": "Segera Hadir"
+        },
+        {
+          "id": "pgd-kontrak",
+          "name": "Monitoring Kontrak & Mitra Pengadaan",
+          "description": "Status kontrak aktif, progres pengiriman mitra, dan evaluasi ketepatan pasokan.",
+          "status": "planned",
+          "badge": "Segera Hadir"
+        }
+      ]
+    },
+    {
+      "id": "ppp",
+      "name": "Divisi PPP",
+      "short": "PPP",
+      "description": "Perencanaan dan pengendalian persediaan, proyeksi kebutuhan stok, dan ketahanan pasokan.",
+      "processes": [
+        {
+          "id": "ppp-perencanaan",
+          "name": "Monitoring Perencanaan & Pengendalian Persediaan",
+          "description": "Analisis kecukupan stok (days of inventory) dan keseimbangan pasokan antar wilayah.",
+          "status": "planned",
+          "badge": "Segera Hadir"
+        },
+        {
+          "id": "ppp-proyeksi",
+          "name": "Monitoring Proyeksi Kebutuhan Stok Wilayah",
+          "description": "Simulasi kebutuhan stok musiman, pergeseran stok nasional, dan buffer stock.",
+          "status": "planned",
+          "badge": "Segera Hadir"
+        }
+      ]
+    },
+    {
+      "id": "ppu",
+      "name": "Divisi PPU",
+      "short": "PPU",
+      "description": "Pengelolaan dan pelayanan usaha, optimalisasi unit bisnis komersial, serta layanan operasional.",
+      "processes": [
+        {
+          "id": "ppu-layanan",
+          "name": "Monitoring Pengelolaan & Pelayanan Usaha",
+          "description": "Kinerja layanan usaha komersial, penjualan produk, dan tingkat kepuasan pelanggan.",
+          "status": "planned",
+          "badge": "Segera Hadir"
+        },
+        {
+          "id": "ppu-aset",
+          "name": "Monitoring Kinerja Unit Bisnis & Aset",
+          "description": "Utilisasi fasilitas produksi, sewa aset, dan produktivitas unit layanan usaha.",
+          "status": "planned",
+          "badge": "Segera Hadir"
+        }
+      ]
+    },
+    {
+      "id": "akuntansi",
+      "name": "Divisi Akuntansi",
+      "short": "AKT",
+      "description": "Pelaporan keuangan, rekonsiliasi transaksi pengolahan/persediaan, dan pengendalian biaya pokok.",
+      "processes": [
+        {
+          "id": "akt-rekonsiliasi",
+          "name": "Monitoring Rekonsiliasi & Pelaporan Keuangan",
+          "description": "Kesesuaian data fisik persediaan dengan pencatatan buku besar dan status tutup buku.",
+          "status": "planned",
+          "badge": "Segera Hadir"
+        },
+        {
+          "id": "akt-hpp",
+          "name": "Monitoring Biaya Pengolahan & HPP",
+          "description": "Evaluasi komponen biaya makloon, biaya angkut, dan harga pokok penjualan per komoditas.",
+          "status": "planned",
+          "badge": "Segera Hadir"
+        }
+      ]
+    },
+    {
+      "id": "minku",
+      "name": "Divisi Minku",
+      "short": "MNK",
+      "description": "Administrasi dan keuangan operasional, pengendalian anggaran kerja, serta tata kelola dokumen.",
+      "processes": [
+        {
+          "id": "minku-keuangan",
+          "name": "Monitoring Administrasi & Keuangan Operasional",
+          "description": "Status verifikasi dokumen tagihan mitra, pencairan pembayaran, dan kelengkapan SPJ.",
+          "status": "planned",
+          "badge": "Segera Hadir"
+        },
+        {
+          "id": "minku-anggaran",
+          "name": "Monitoring Anggaran & Realisasi Divisi",
+          "description": "Penyerapan anggaran operasional (RKAP) dan kontrol pagu biaya per unit kerja.",
+          "status": "planned",
+          "badge": "Segera Hadir"
+        }
+      ]
+    }
+  ]
+}

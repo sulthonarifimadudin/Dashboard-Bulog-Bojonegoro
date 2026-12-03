@@ -1,0 +1,95 @@
+{
+  "scope": "Pembacaan struktur XML XLSX dan nilai tersimpan dalam ekspor yang diunggah; bukan live Google Sheets atau persetujuan definisi bisnis.",
+  "files": [
+    {
+      "filename": "REKAP GILING GKP 2026 (DATA WETTY) (1).xlsx",
+      "sha256": "0f82d96fa1257a56950bd3daaadda31337e0d16ebdb4cac6547bf7a36596c315"
+    },
+    {
+      "filename": "LAPORAN OLAH GKP MAKLOON 2026(1).xlsx",
+      "sha256": "1d17f909c9d5363fb733a307df1cc1873101d202018f5c302b1442b235f6c54b"
+    },
+    {
+      "filename": "Rancangan_Dashboard_Monitoring_GKP_41_Mitra_Bulog_Revisi.pdf",
+      "sha256": "8a74ee0bdb88be30ed4de8a19982e1fa366098e0dc015f67d4f41d9537a08b2f"
+    }
+  ],
+  "reconciliation_checks": [
+    {
+      "sheet": "KERTAS KERJA GKP DONI",
+      "range": "E6:E46",
+      "n_numeric": 41,
+      "sum": "168949930",
+      "source_total_cell": "E47",
+      "source_total": "168949930",
+      "arithmetic_match": true
+    },
+    {
+      "sheet": "KERTAS KERJA GKP DONI",
+      "range": "F6:F46",
+      "n_numeric": 41,
+      "sum": "167436263.0",
+      "source_total_cell": "F47",
+      "source_total": "167436263",
+      "arithmetic_match": true
+    },
+    {
+      "sheet": "KERTAS KERJA GKP DONI",
+      "range": "V6:V46",
+      "n_numeric": 41,
+      "sum": "86731050",
+      "source_total_cell": "V47",
+      "source_total": "86731050",
+      "arithmetic_match": true
+    },
+    {
+      "sheet": "Rekap Pemasukan per Mitra",
+      "range": "D2:D42",
+      "n_numeric": 41,
+      "sum": "86731050",
+      "source_total_cell": "D43",
+      "source_total": "86731050",
+      "arithmetic_match": true
+    },
+    {
+      "sheet": "REKAP HASIL SAMPING",
+      "range": "N5:N45",
+      "n_numeric": 41,
+      "sum": "8512406",
+      "source_total_cell": "N46",
+      "source_total": "8512406",
+      "arithmetic_match": true
+    },
+    {
+      "sheet": "REKAP HASIL SAMPING",
+      "range": "N50:N90",
+      "n_numeric": 41,
+      "sum": "1476044",
+      "source_total_cell": "N91",
+      "source_total": "1476044",
+      "arithmetic_match": true
+    }
+  ],
+  "coverage_rekap_all": {
+    "name_range": "B7:B46",
+    "name_count": 40,
+    "gkp_in_nonempty_D7_D46": 31,
+    "gkp_out_nonempty_E7_E46": 31,
+    "hgl_in_nonempty_G7_G46": 18
+  },
+  "update_labels": {
+    "wetty_gkp_doni_A1": "UPDATE DATA PER TANGGAL 02 NOVEMBER 2026 PUKUL 17.00 WIB",
+    "wetty_hasil_samping_A1": "Last Update: 28 Oktober 2026, Jam 17:30"
+  },
+  "unresolved": [
+    "Sumber kewajiban setoran HGL",
+    "Sumber kewajiban setoran tiap hasil samping",
+    "Sumber kekurangan setoran HGL",
+    "Sumber kekurangan setoran hasil samping",
+    "Makna GKP giling / GKG",
+    "Cakupan hasil samping selain menir dan bekatul",
+    "Master dan alias 41 mitra disahkan",
+    "Satuan IN hasil samping disahkan"
+  ],
+  "warehouse_in_totals_discrepancies": []
+}

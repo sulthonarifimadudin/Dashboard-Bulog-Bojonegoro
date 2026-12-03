@@ -1,0 +1,368 @@
+import http from 'node:http';
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import { URL } from 'node:url';
+import { ROOT } from './config.mjs';
+import { escapeCsv } from './etl/values.mjs';
+import { extractGoogle } from './adapters/google.mjs';
+import { transform } from './etl/transform.mjs';
+import { verifyPassword, createSessionToken, getSession, setSessionCookie, clearSessionCookie, readJsonBody } from './auth.mjs';
+
+const types = {
+  '.html': 'text/html; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.json': 'application/json; charset=utf-8',
+  '.png': 'image/png',
+  '.ico': 'image/x-icon'
+};
+
+function safeEqual(a, b) {
+  if (typeof a !== 'string' || typeof b !== 'string' || !a || !b) return false;
+  const bufA = Buffer.from(a, 'utf8');
+  const bufB = Buffer.from(b, 'utf8');
+  return bufA.length === bufB.length && crypto.timingSafeEqual(bufA, bufB);
+}
+
+function isAllowedCloudHost(host, allowedHosts = []) {
+  const h = String(host || '').toLowerCase().trim();
+  if (!h) return false;
+  const bare = h.split(':')[0];
+  if (bare === 'localhost' || bare === '127.0.0.1') return true;
+  if (bare.endsWith('.vercel.app')) return true;
+  if (allowedHosts.includes(h) || allowedHosts.includes(bare)) return true;
+  return false;
+}
+
+function filterPortalForUser(portal, user) {
+  if (!portal || !user || !Array.isArray(user.divisions) || user.divisions.includes('all')) return portal;
+  const allowed = new Set(user.divisions);
+  return { ...portal, divisions: (portal.divisions || []).filter(d => allowed.has(d.id)) };
+}
+
+export function createRequestHandler(config, store, pipeline, getPort = () => config.port) {
+  let checking = false;
+
+  return async (req, res) => {
+    const port = getPort();
+    const hostHeader = String(req.headers.host || '');
+    const allowedLocalHosts = new Set([`localhost:${port}`, `127.0.0.1:${port}`]);
+    const isSecure = config.isCloud || req.headers['x-forwarded-proto'] === 'https';
+
+    const headers = {
+      'X-Content-Type-Options': 'nosniff',
+      'Referrer-Policy': 'strict-origin-when-cross-origin',
+      'X-Frame-Options': 'DENY',
+      'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'",
+      'Cache-Control': 'no-store'
+    };
+    for (const [k, v] of Object.entries(headers)) res.setHeader(k, v);
+
+    const json = (status, data) => {
+      res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify(data));
+    };
+
+    if (config.isCloud) {
+      if (!isAllowedCloudHost(hostHeader, config.allowedHosts)) {
+        json(403, { error: 'Host tidak diizinkan.' });
+        return;
+      }
+    } else if (!allowedLocalHosts.has(hostHeader)) {
+      json(403, { error: 'Aplikasi hanya dapat diakses melalui localhost atau 127.0.0.1.' });
+      return;
+    }
+
+    let url;
+    try {
+      url = new URL(req.url, `${isSecure ? 'https' : 'http'}://${hostHeader}`);
+    } catch {
+      json(400, { error: 'URL tidak valid.' });
+      return;
+    }
+
+    // Webhook / Vercel Cron sync endpoint (authenticated via CRON_SECRET / SYNC_SECRET, bypasses browser CSRF header)
+    if (url.pathname === '/api/cron-sync' && (req.method === 'GET' || req.method === 'POST')) {
+      const configuredSecrets = [...new Set([config.cronSecret, config.syncSecret].filter(Boolean))];
+      if (!configuredSecrets.length) {
+        json(503, { error: 'CRON_SECRET atau SYNC_SECRET belum diatur pada Environment Variables.' });
+        return;
+      }
+      const authHeader = String(req.headers.authorization || '');
+      const bearer = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+      const headerSecret = String(req.headers['x-sync-secret'] || '').trim();
+      const provided = bearer || headerSecret;
+      if (!configuredSecrets.some(s => safeEqual(provided, s))) {
+        json(401, { error: 'Secret sync tidak valid.' });
+        return;
+      }
+      if (pipeline.busy) {
+        json(409, { error: 'ETL sedang berjalan.' });
+        return;
+      }
+      try {
+        const trigger = req.method === 'GET' ? 'cron' : 'apps_script';
+        const result = await pipeline.run(trigger);
+        json(200, { ok: true, trigger, ...result });
+      } catch (e) {
+        json(500, { ok: false, error: e.message });
+      }
+      return;
+    }
+
+    if (req.method !== 'GET' && req.method !== 'HEAD') {
+      let safeOrigin = true;
+      if (req.headers.origin) {
+        try {
+          const origin = new URL(req.headers.origin);
+          if (config.isCloud) {
+            safeOrigin = origin.host.toLowerCase() === hostHeader.toLowerCase();
+          } else {
+            safeOrigin = origin.protocol === 'http:' && allowedLocalHosts.has(origin.host);
+          }
+        } catch {
+          safeOrigin = false;
+        }
+      }
+      if (!safeOrigin || req.headers['x-gkp-request'] !== 'local' || !req.headers['content-type']?.startsWith('application/json')) {
+        json(403, { error: 'Permintaan ditolak. Gunakan tombol di dashboard.' });
+        return;
+      }
+    }
+
+    try {
+      if (url.pathname === '/api/health') {
+        const lastSuccess = await store.lastSuccess();
+        json(200, { ok: true, busy: pipeline.busy, hasData: Boolean(lastSuccess), mode: config.mode, cloud: config.isCloud });
+        return;
+      }
+      if (url.pathname === '/api/auth/me' && req.method === 'GET') {
+        const session = getSession(req, config);
+        const authenticated = !config.authRequired || Boolean(session);
+        const user = session || (!config.authRequired ? { username: 'local', name: 'Mode Lokal', role: 'Admin Portal', divisions: ['all'] } : null);
+        json(200, { authRequired: config.authRequired, authenticated, user, showHint: !config.isCloud, isCloud: config.isCloud });
+        return;
+      }
+      if (url.pathname === '/api/auth/login' && req.method === 'POST') {
+        const body = req.body && typeof req.body === 'object' ? req.body : await readJsonBody(req);
+        const uname = String(body.username || '').trim().toLowerCase();
+        const pwd = String(body.password || '');
+        const found = (config.users || []).find(u => String(u.username || '').toLowerCase() === uname);
+        if (!found || !verifyPassword(pwd, found.passwordHash)) {
+          json(401, { error: 'Username atau kata sandi salah.' });
+          return;
+        }
+        const token = createSessionToken(found, config.authSecret);
+        setSessionCookie(res, token, isSecure);
+        json(200, { ok: true, user: { username: found.username, name: found.name, role: found.role, divisions: found.divisions } });
+        return;
+      }
+      if (url.pathname === '/api/auth/logout' && req.method === 'POST') {
+        clearSessionCookie(res, isSecure);
+        json(200, { ok: true });
+        return;
+      }
+
+      const session = getSession(req, config);
+      if (url.pathname.startsWith('/api/') && config.authRequired && !session) {
+        json(401, { error: 'Sesi berakhir atau belum login. Silakan login terlebih dahulu.' });
+        return;
+      }
+
+      if (url.pathname === '/api/portal' && req.method === 'GET') {
+        const activeUser = session || { divisions: ['all'] };
+        json(200, { portal: filterPortalForUser(config.portal, activeUser) });
+        return;
+      }
+
+      if (url.pathname === '/api/state' && req.method === 'GET') {
+        let dataset = await store.getCurrent();
+        // On cloud first boot when Supabase table is still empty, run initial sync automatically
+        if (!dataset && config.isCloud && !pipeline.busy) {
+          try {
+            await pipeline.run('initial');
+            dataset = await store.getCurrent();
+          } catch (e) {
+            console.error('[ETL initial]', e.message);
+          }
+        }
+        const status = await pipeline.statusAsync();
+        json(200, {
+          dataset,
+          runtime: status,
+          connection: {
+            credentialExists: fs.existsSync(config.credentialPath),
+            wettyIdConfigured: Boolean(config.ids.wetty),
+            makloonIdConfigured: Boolean(config.ids.makloon),
+            detailChecks: config.detailChecks,
+            isCloud: config.isCloud
+          },
+          sourceMap: config.mapping,
+          mapOptions: config.mapOptions
+        });
+        return;
+      }
+
+      if (url.pathname === '/api/sync/status' && req.method === 'GET') {
+        json(200, await pipeline.statusAsync());
+        return;
+      }
+
+      if (url.pathname === '/api/sync' && req.method === 'POST') {
+        if (pipeline.busy) {
+          json(409, { error: 'ETL sedang berjalan.' });
+          return;
+        }
+        if (config.isCloud) {
+          try {
+            const result = await pipeline.run('manual');
+            json(200, { ok: true, accepted: true, ...result, message: 'Sinkronisasi selesai dan tersimpan.' });
+          } catch (e) {
+            json(500, { error: e.message });
+          }
+          return;
+        }
+        json(202, { accepted: true, message: 'Sinkronisasi dimulai. Lihat status sampai selesai.' });
+        void pipeline.run('manual').catch(e => console.error('[ETL]', e.message));
+        return;
+      }
+
+      if (url.pathname === '/api/check-sheets' && req.method === 'POST') {
+        if (checking || pipeline.busy) {
+          json(409, { error: 'Proses pembacaan lain sedang berjalan.' });
+          return;
+        }
+        checking = true;
+        try {
+          const sources = await extractGoogle(config);
+          const data = transform(sources, { ...config, mode: 'google_sheets' });
+          json(200, { ok: true, partners: data.partners.length, sourceCount: data.sources.length, unmapped: data.unresolved.length, message: 'Koneksi dan struktur valid. Uji ini tidak mengganti database. Ubah DATA_SOURCE lalu restart untuk memakai data live.' });
+        } catch (e) {
+          json(422, { error: e.message });
+        } finally {
+          checking = false;
+        }
+        return;
+      }
+
+      if (url.pathname === '/api/dashboard' && req.method === 'GET') {
+        const d = await store.getCurrent();
+        json(d ? 200 : 503, d ? { totals: d.totals, coverage: d.coverage, sourceDates: d.sourceDates } : { error: 'Belum ada snapshot valid.' });
+        return;
+      }
+
+      if (url.pathname === '/api/partners' && req.method === 'GET') {
+        const d = await store.getCurrent();
+        json(200, d?.partners || []);
+        return;
+      }
+
+      if (/^\/api\/partners\/M\d{3}$/.test(url.pathname) && req.method === 'GET') {
+        const d = await store.getCurrent();
+        const p = d?.partners.find(p => p.id === url.pathname.split('/').pop());
+        json(p ? 200 : 404, p || { error: 'Mitra tidak ditemukan.' });
+        return;
+      }
+
+      if (url.pathname === '/api/warehouses' && req.method === 'GET') {
+        const d = await store.getCurrent();
+        json(200, d?.warehouses || []);
+        return;
+      }
+
+      if (/^\/api\/warehouses\/W[A-Z0-9a-f]+$/.test(url.pathname) && req.method === 'GET') {
+        const d = await store.getCurrent();
+        const w = d?.warehouses.find(w => w.id === url.pathname.split('/').pop());
+        json(w ? 200 : 404, w || { error: 'Gudang tidak ditemukan.' });
+        return;
+      }
+
+      if (url.pathname === '/api/locations.geojson' && req.method === 'GET') {
+        const d = await store.getCurrent();
+        if (!d) { json(503, { error: 'Belum ada data.' }); return; }
+        const features = (d.locations || []).filter(p => p.location.ready).map(p => ({
+          type: 'Feature',
+          geometry: { type: 'Point', coordinates: [p.location.longitude, p.location.latitude] },
+          properties: { id: p.id, name: p.name, group: p.group, source: p.source, googleMapsUrl: p.location.googleMapsUrl, coordinateSource: p.location.provenance, fieldVerified: false, identityStatus: p.identityStatus }
+        }));
+        res.setHeader('Content-Disposition', 'attachment; filename="gkp-locations.geojson"');
+        json(200, { type: 'FeatureCollection', features });
+        return;
+      }
+
+      if (url.pathname === '/api/inventory.csv' && req.method === 'GET') {
+        const d = await store.getCurrent();
+        if (!d) { json(503, { error: 'Belum ada data.' }); return; }
+        const head = ['ID gudang', 'Gudang', 'ID mitra', 'Mitra', 'Komoditas', 'IN (kg)', 'Status IN', 'SO (kg)', 'Status SO', 'Sisa stok rekap (kg)', 'Status sisa', 'Catatan', 'Sumber IN', 'Sumber SO', 'Sumber sisa', 'Tanggal sumber hasil samping', 'Tanggal sumber HGL'];
+        const ref = q => q.sources.map(s => s.book + ' / ' + s.sheet + '!' + s.cell).join(' | ');
+        const rows = [head, ...d.inventory.map(r => [r.warehouseId, r.warehouseName, r.partnerId, r.partnerName, r.commodityLabel, r.in.value, r.in.state, r.so.value, r.so.state, r.stock.value, r.stock.state, r.flags.join(';'), ref(r.in), ref(r.so), ref(r.stock), d.sourceDates[1]?.label, d.sourceDates[0]?.label])];
+        res.writeHead(200, { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename="inventory-gudang.csv"' });
+        res.end('\uFEFF' + rows.map(r => r.map(escapeCsv).join(',')).join('\r\n'));
+        return;
+      }
+
+      if (url.pathname === '/api/export.csv' && req.method === 'GET') {
+        const d = await store.getCurrent();
+        if (!d) { json(503, { error: 'Belum ada data.' }); return; }
+        const keys = ['gkp_procured', 'gkp_milled', 'milling_rate', 'hgl_in', 'rendemen_hgl', 'byproduct_in', 'bran_in', 'rice_in', 'rendemen_total'];
+        const rows = [
+          ['Kode', 'Mitra', ...keys.flatMap(k => [`${d.metrics[k].label} (${d.metrics[k].group === 'gkp' && k === 'milling_rate' ? '%' : k.startsWith('rendemen') ? '%' : 'kg'})`, `Status ${d.metrics[k].label}`]), 'Mode sumber', 'Tanggal GKP/HGL', 'Tanggal hasil samping'],
+          ...d.partners.map(p => [p.code, p.name, ...keys.flatMap(k => [p.metrics[k].value ?? '', p.metrics[k].state]), d.mode, d.sourceDates[0]?.label, d.sourceDates[1]?.label])
+        ];
+        res.writeHead(200, { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename="rekap-gkp-41-mitra.csv"' });
+        res.end('\uFEFF' + rows.map(r => r.map(escapeCsv).join(',')).join('\r\n'));
+        return;
+      }
+
+      if (url.pathname.startsWith('/api/')) {
+        json(404, { error: 'Endpoint tidak ditemukan.' });
+        return;
+      }
+
+      if (!['GET', 'HEAD'].includes(req.method)) {
+        json(405, { error: 'Metode tidak didukung.' });
+        return;
+      }
+
+      let pathname;
+      try {
+        pathname = decodeURIComponent(url.pathname);
+      } catch {
+        json(400, { error: 'Path tidak valid.' });
+        return;
+      }
+
+      if (pathname.includes('\\') || pathname.includes('\0') || pathname.split('/').some(s => s.startsWith('.') && s !== '')) {
+        json(404, { error: 'Tidak ditemukan.' });
+        return;
+      }
+
+      const publicRoot = path.join(ROOT, 'public');
+      const file = path.resolve(publicRoot, '.' + (pathname === '/' ? '/index.html' : pathname));
+      if (!file.startsWith(publicRoot + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) {
+        json(404, { error: 'Tidak ditemukan.' });
+        return;
+      }
+
+      res.writeHead(200, { 'Content-Type': types[path.extname(file)] || 'application/octet-stream' });
+      if (req.method === 'HEAD') { res.end(); return; }
+      fs.createReadStream(file).pipe(res);
+    } catch (e) {
+      console.error('[API]', e.message);
+      if (!res.headersSent) json(500, { error: 'Terjadi kesalahan server. Lihat log untuk detail.' });
+      else res.end();
+    }
+  };
+}
+
+export function createApp(config, store, pipeline) {
+  let server;
+  const handler = createRequestHandler(config, store, pipeline, () => server.address()?.port || config.port);
+  server = http.createServer(handler);
+  server.requestTimeout = 300000;
+  server.headersTimeout = 10000;
+  return server;
+}

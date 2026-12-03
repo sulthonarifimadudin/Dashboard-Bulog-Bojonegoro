@@ -1,0 +1,371 @@
+[
+  {
+    "id": "M001",
+    "name": "CV Anugerah Illahi",
+    "aliases": [],
+    "detailSheet": "AI",
+    "code": "AI",
+    "detailIdentityConfirmed": true,
+    "proposedDetailName": null
+  },
+  {
+    "id": "M002",
+    "name": "CV Al Jazeera Harvest",
+    "aliases": [],
+    "detailSheet": "AJ",
+    "code": "AJ",
+    "detailIdentityConfirmed": true,
+    "proposedDetailName": null
+  },
+  {
+    "id": "M003",
+    "name": "CV Agung Jaya Putri",
+    "aliases": [],
+    "detailSheet": "AJP",
+    "code": "AJP",
+    "detailIdentityConfirmed": true,
+    "proposedDetailName": null
+  },
+  {
+    "id": "M004",
+    "name": "CV As Surya Abadi Putra Mandiri",
+    "aliases": [],
+    "detailSheet": "ASAP",
+    "code": "ASAP",
+    "detailIdentityConfirmed": true,
+    "proposedDetailName": null
+  },
+  {
+    "id": "M005",
+    "name": "PT Aneka Tani Sejahtera",
+    "aliases": [],
+    "detailSheet": "ATS",
+    "code": "ATS",
+    "detailIdentityConfirmed": true,
+    "proposedDetailName": null
+  },
+  {
+    "id": "M006",
+    "name": "CV Barokah",
+    "aliases": [],
+    "detailSheet": "BA",
+    "code": "BA",
+    "detailIdentityConfirmed": true,
+    "proposedDetailName": null
+  },
+  {
+    "id": "M007",
+    "name": "CV Barokah Alam Sentosa",
+    "aliases": [],
+    "detailSheet": "BAS",
+    "code": "BAS",
+    "detailIdentityConfirmed": true,
+    "proposedDetailName": null
+  },
+  {
+    "id": "M008",
+    "name": "UD Barokah Dwi",
+    "aliases": [],
+    "detailSheet": "BDW",
+    "code": "BDW",
+    "detailIdentityConfirmed": true,
+    "proposedDetailName": null
+  },
+  {
+    "id": "M009",
+    "name": "PT Binapadi Sumberagung",
+    "aliases": [],
+    "detailSheet": "BS",
+    "code": "BS",
+    "detailIdentityConfirmed": true,
+    "proposedDetailName": null
+  },
+  {
+    "id": "M010",
+    "name": "CV 44 Dewi Sri",
+    "aliases": [],
+    "detailSheet": "DS",
+    "code": "DS",
+    "detailIdentityConfirmed": true,
+    "proposedDetailName": null
+  },
+  {
+    "id": "M011",
+    "name": "CV Dwi Tunggal Fauzi Sejahtera",
+    "aliases": [],
+    "detailSheet": "DTFS",
+    "code": "DTFS",
+    "detailIdentityConfirmed": true,
+    "proposedDetailName": null
+  },
+  {
+    "id": "M012",
+    "name": "CV Faraza Agro Perkasa",
+    "aliases": [],
+    "detailSheet": "FAP",
+    "code": "FAP",
+    "detailIdentityConfirmed": true,
+    "proposedDetailName": null
+  },
+  {
+    "id": "M013",
+    "name": "UD Fajar Mulia",
+    "aliases": [],
+    "detailSheet": "FM",
+    "code": "FM",
+    "detailIdentityConfirmed": true,
+    "proposedDetailName": null
+  },
+  {
+    "id": "M014",
+    "name": "UD Jaya Langgeng",
+    "aliases": [],
+    "detailSheet": "JL",
+    "code": "JL",
+    "detailIdentityConfirmed": true,
+    "proposedDetailName": null
+  },
+  {
+    "id": "M015",
+    "name": "CV Jaya Bersama Utama",
+    "aliases": [],
+    "detailSheet": "JBU",
+    "code": "JBU",
+    "detailIdentityConfirmed": true,
+    "proposedDetailName": null
+  },
+  {
+    "id": "M016",
+    "name": "CV Jati Pari Trans",
+    "aliases": [],
+    "detailSheet": "JPT",
+    "code": "JPT",
+    "detailIdentityConfirmed": true,
+    "proposedDetailName": null
+  },
+  {
+    "id": "M017",
+    "name": "Junadi",
+    "aliases": [],
+    "detailSheet": "JUN",
+    "code": "JUN",
+    "detailIdentityConfirmed": true,
+    "proposedDetailName": null
+  },
+  {
+    "id": "M018",
+    "name": "UD Kautsar Lestari",
+    "aliases": [],
+    "detailSheet": "KL",
+    "code": "KL",
+    "detailIdentityConfirmed": true,
+    "proposedDetailName": null
+  },
+  {
+    "id": "M019",
+    "name": "UD Lina Jaya",
+    "aliases": [],
+    "detailSheet": "LJ",
+    "code": "LJ",
+    "detailIdentityConfirmed": true,
+    "proposedDetailName": null
+  },
+  {
+    "id": "M020",
+    "name": "UD Lima Tunggal",
+    "aliases": [],
+    "detailSheet": "LT",
+    "code": "LT",
+    "detailIdentityConfirmed": true,
+    "proposedDetailName": null
+  },
+  {
+    "id": "M021",
+    "name": "PT Mujiarto Putri Kembar Sejahtera",
+    "aliases": [],
+    "detailSheet": "MPKS",
+    "code": "MPKS",
+    "detailIdentityConfirmed": true,
+    "proposedDetailName": null
+  },
+  {
+    "id": "M022",
+    "name": "UD Mitra Makmur",
+    "aliases": [],
+    "detailSheet": "MM",
+    "code": "MM",
+    "detailIdentityConfirmed": true,
+    "proposedDetailName": null
+  },
+  {
+    "id": "M023",
+    "name": "UD Mitra Tani",
+    "aliases": [],
+    "detailSheet": "MT",
+    "code": "MT",
+    "detailIdentityConfirmed": true,
+    "proposedDetailName": null
+  },
+  {
+    "id": "M024",
+    "name": "UD Ridho Illahi",
+    "aliases": [],
+    "detailSheet": "RI",
+    "code": "RI",
+    "detailIdentityConfirmed": true,
+    "proposedDetailName": null
+  },
+  {
+    "id": "M025",
+    "name": "UD Pangestu",
+    "aliases": [],
+    "detailSheet": "PANG",
+    "code": "PANG",
+    "detailIdentityConfirmed": false,
+    "proposedDetailName": "SUPRAN (UD. PANGESTU)"
+  },
+  {
+    "id": "M026",
+    "name": "PT Putra Sentosa Kencana",
+    "aliases": [],
+    "detailSheet": "PSK",
+    "code": "PSK",
+    "detailIdentityConfirmed": true,
+    "proposedDetailName": null
+  },
+  {
+    "id": "M027",
+    "name": "UD Sukoraharjo",
+    "aliases": [],
+    "detailSheet": "S",
+    "code": "S",
+    "detailIdentityConfirmed": true,
+    "proposedDetailName": null
+  },
+  {
+    "id": "M028",
+    "name": "UD Sumber Barokah",
+    "aliases": [],
+    "detailSheet": "SBR",
+    "code": "SBR",
+    "detailIdentityConfirmed": true,
+    "proposedDetailName": null
+  },
+  {
+    "id": "M029",
+    "name": "UD Sumber Padi Unggul",
+    "aliases": [],
+    "detailSheet": "SPU",
+    "code": "SPU",
+    "detailIdentityConfirmed": false,
+    "proposedDetailName": "CV SUMBER PADI UNGGUL"
+  },
+  {
+    "id": "M030",
+    "name": "UD Sumber Tani",
+    "aliases": [],
+    "detailSheet": "ST",
+    "code": "ST",
+    "detailIdentityConfirmed": true,
+    "proposedDetailName": null
+  },
+  {
+    "id": "M031",
+    "name": "UD Sang Dewi",
+    "aliases": [],
+    "detailSheet": "SD",
+    "code": "SD",
+    "detailIdentityConfirmed": true,
+    "proposedDetailName": null
+  },
+  {
+    "id": "M032",
+    "name": "CV Sumber Ekonomi Putra",
+    "aliases": [],
+    "detailSheet": "SEP",
+    "code": "SEP",
+    "detailIdentityConfirmed": true,
+    "proposedDetailName": null
+  },
+  {
+    "id": "M033",
+    "name": "CV Nikmat Ketenangan Hati & SJE",
+    "aliases": [],
+    "detailSheet": "SJENKH",
+    "code": "SJENKH",
+    "detailIdentityConfirmed": false,
+    "proposedDetailName": "CV. NIKMAT KETENANGAN HATI"
+  },
+  {
+    "id": "M034",
+    "name": "CV Sinar Kurnia Bersama",
+    "aliases": [],
+    "detailSheet": "SKB",
+    "code": "SKB",
+    "detailIdentityConfirmed": true,
+    "proposedDetailName": null
+  },
+  {
+    "id": "M035",
+    "name": "SPP Bojonegoro",
+    "aliases": [],
+    "detailSheet": "SPP",
+    "code": "SPP",
+    "detailIdentityConfirmed": true,
+    "proposedDetailName": null
+  },
+  {
+    "id": "M036",
+    "name": "UD Duta Kencana Mandiri",
+    "aliases": [],
+    "detailSheet": "DKM",
+    "code": "DKM",
+    "detailIdentityConfirmed": true,
+    "proposedDetailName": null
+  },
+  {
+    "id": "M037",
+    "name": "CV Sembilan Bintang",
+    "aliases": [],
+    "detailSheet": "9B",
+    "code": "9B",
+    "detailIdentityConfirmed": true,
+    "proposedDetailName": null
+  },
+  {
+    "id": "M038",
+    "name": "CV Tunggak Jati Kuning",
+    "aliases": [],
+    "detailSheet": "TJK",
+    "code": "TJK",
+    "detailIdentityConfirmed": true,
+    "proposedDetailName": null
+  },
+  {
+    "id": "M039",
+    "name": "UD Vanidia",
+    "aliases": [],
+    "detailSheet": "VAN",
+    "code": "VAN",
+    "detailIdentityConfirmed": true,
+    "proposedDetailName": null
+  },
+  {
+    "id": "M040",
+    "name": "UD Wahyu Mulia",
+    "aliases": [],
+    "detailSheet": "WM",
+    "code": "WM",
+    "detailIdentityConfirmed": false,
+    "proposedDetailName": "UD. WAHYU MULYA"
+  },
+  {
+    "id": "M041",
+    "name": "UD HR Putra",
+    "aliases": [],
+    "detailSheet": "HRP",
+    "code": "HRP",
+    "detailIdentityConfirmed": true,
+    "proposedDetailName": null
+  }
+]

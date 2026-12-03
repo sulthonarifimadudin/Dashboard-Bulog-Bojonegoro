@@ -1,0 +1,5 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import{project,unproject,groupPoints,entityHref}from'../public/map.js';
+test('Web Mercator returns exact source coordinate after projection roundtrip',()=>{for(const [lat,lng]of [[-7.2266534,111.9706034],[-7.8339453,113.3542077],[0,0]])for(const z of [5,9,15,19]){const p=project(lat,lng,z),c=unproject(p.x,p.y,z);assert.ok(Math.abs(c.latitude-lat)<1e-9);assert.ok(Math.abs(c.longitude-lng)<1e-9);}});
+test('identical coordinates are grouped without dropping separate entities',()=>{const a={id:'M005',location:{latitude:-7.14,longitude:112.16}},b={...a,id:'W010'},c={id:'M001',location:{latitude:-7.2,longitude:112.1}};const g=groupPoints([a,b,c]);assert.equal(g.length,2);assert.equal(g[0].length,2);});
+test('map entity links preserve monitoring/warehouse/extra separation',()=>{assert.equal(entityHref({group:'mitra_monitoring',partnerId:'M001'}),'#/mitra/M001');assert.equal(entityHref({group:'gudang',warehouseId:'W001'}),'#/gudang/W001');assert.equal(entityHref({group:'mitra_tambahan',id:'P1'}),'#/lokasi/P1');});

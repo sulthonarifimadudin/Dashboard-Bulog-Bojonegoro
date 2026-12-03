@@ -1,0 +1,155 @@
+[
+  {
+    "id": "W001",
+    "name": "Baureno",
+    "profileName": "Kompleks Pergudangan JP PT. BGRLI (Gudang Baureno)",
+    "aliases": [
+      "Baureno",
+      "JP Baureno"
+    ],
+    "mappingNote": "Pemetaan nama eksplisit; tidak menyamakan fasilitas yang hanya mirip namanya."
+  },
+  {
+    "id": "W002",
+    "name": "Sugihwaras",
+    "profileName": "Kompleks Pergudangan JP PT. BGRLI (Gudang Sugihwaras)",
+    "aliases": [
+      "Sugihwaras",
+      "JP Sugihwaras"
+    ],
+    "mappingNote": "Pemetaan nama eksplisit; tidak menyamakan fasilitas yang hanya mirip namanya."
+  },
+  {
+    "id": "W003",
+    "name": "Trucuk",
+    "profileName": "Kompleks Pergudangan JP PT. BGRLI (Gudang Trucuk)",
+    "aliases": [
+      "Trucuk",
+      "JP Trucuk"
+    ],
+    "mappingNote": "Pemetaan nama eksplisit; tidak menyamakan fasilitas yang hanya mirip namanya."
+  },
+  {
+    "id": "W004",
+    "name": "Gedongombo",
+    "profileName": "Kompleks Pergudangan JP PT. BGRLI (Gudang Gedongombo)",
+    "aliases": [
+      "Gedongombo",
+      "JP Gedongombo"
+    ],
+    "mappingNote": "Pemetaan nama eksplisit; tidak menyamakan fasilitas yang hanya mirip namanya."
+  },
+  {
+    "id": "W005",
+    "name": "Sukowati",
+    "profileName": "Kompleks Pergudangan JP PT. BGRLI (Gudang Sukowati)",
+    "aliases": [
+      "Sukowati",
+      "JP Sukowati"
+    ],
+    "mappingNote": "Pemetaan nama eksplisit; tidak menyamakan fasilitas yang hanya mirip namanya."
+  },
+  {
+    "id": "W006",
+    "name": "Babat",
+    "profileName": "Kompleks Pergudangan JP PT. BGRLI (Gudang Babat)",
+    "aliases": [
+      "Babat",
+      "JP Babat"
+    ],
+    "mappingNote": "Pemetaan nama eksplisit; tidak menyamakan fasilitas yang hanya mirip namanya."
+  },
+  {
+    "id": "W007",
+    "name": "Kedungpring",
+    "profileName": "Kompleks Pergudangan JP PT. BGRLI (Gudang Kedungpring)",
+    "aliases": [
+      "Kedungpring",
+      "JP Kedungpring"
+    ],
+    "mappingNote": "Pemetaan nama eksplisit; tidak menyamakan fasilitas yang hanya mirip namanya."
+  },
+  {
+    "id": "W008",
+    "name": "Lamongrejo",
+    "profileName": "Kompleks Pergudangan JP PT. BGRLI (Gudang Lamongrejo)",
+    "aliases": [
+      "Lamongrejo",
+      "JP Lamongrejo"
+    ],
+    "mappingNote": "Pemetaan nama eksplisit; tidak menyamakan fasilitas yang hanya mirip namanya."
+  },
+  {
+    "id": "W009",
+    "name": "Kembangbahu",
+    "profileName": "Kompleks Pergudangan JP PT. BGRLI (Gudang Kembangbahu)",
+    "aliases": [
+      "Kembangbahu",
+      "JP Kembangbahu"
+    ],
+    "mappingNote": "Pemetaan nama eksplisit; tidak menyamakan fasilitas yang hanya mirip namanya."
+  },
+  {
+    "id": "W010",
+    "name": "Aneka Tani",
+    "profileName": "JP PT. JPLB (Gudang Aneka Tani Sejahtera)",
+    "aliases": [
+      "Aneka Tani",
+      "JP Aneka Tani",
+      "ANEKA TANI SEJAHTERA"
+    ],
+    "mappingNote": "Pemetaan nama eksplisit; tidak menyamakan fasilitas yang hanya mirip namanya."
+  },
+  {
+    "id": "W011",
+    "name": "Karang Kembang",
+    "profileName": "Kompleks Pergudangan Karangkembang",
+    "aliases": [
+      "Karang Kembang",
+      "JP Karang Kembang",
+      "KARNGKEMBANG",
+      "KARANGKEMBANG"
+    ],
+    "mappingNote": "Pemetaan nama eksplisit; tidak menyamakan fasilitas yang hanya mirip namanya."
+  },
+  {
+    "id": "W012",
+    "name": "Sukorejo",
+    "profileName": "Kompleks Pergudangan Sukorejo",
+    "aliases": [
+      "Sukorejo",
+      "JP Sukorejo"
+    ],
+    "mappingNote": "Pemetaan nama eksplisit; tidak menyamakan fasilitas yang hanya mirip namanya."
+  },
+  {
+    "id": "W013",
+    "name": "Wire",
+    "profileName": "Kompleks Pergudangan Wire",
+    "aliases": [
+      "Wire",
+      "JP Wire"
+    ],
+    "mappingNote": "Pemetaan nama eksplisit; tidak menyamakan fasilitas yang hanya mirip namanya."
+  },
+  {
+    "id": "W014",
+    "name": "Sumengko",
+    "profileName": "Kompleks Pergudangan  Sumengko",
+    "aliases": [
+      "Sumengko",
+      "JP Sumengko"
+    ],
+    "mappingNote": "Pemetaan nama eksplisit; tidak menyamakan fasilitas yang hanya mirip namanya."
+  },
+  {
+    "id": "W015",
+    "name": "Trucuk III",
+    "profileName": null,
+    "aliases": [
+      "TRUCUK III",
+      "JP TRUCUK III"
+    ],
+    "mappingNote": "Label persediaan terpisah. Profil/lokasi belum dipetakan; tidak memakai koordinat Trucuk."
+  }
+]

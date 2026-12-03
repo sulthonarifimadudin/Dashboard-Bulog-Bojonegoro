@@ -1,0 +1,18 @@
+{
+  "users": [
+    {
+      "username": "admin",
+      "name": "Administrator BULOG",
+      "role": "Admin Portal",
+      "divisions": ["all"],
+      "passwordHash": "scrypt$7bb4d018459ef40ce5b5660b45576ffa$2cb07b77f3f3bd4acb16a58240823a51b15fb79c87677a83c340dd7a3403fe5bc26f2cc3f9e87c12ae71a7cb23b5dba705ee753fc698e89df77a3ea9b6e1c7db"
+    },
+    {
+      "username": "operasi",
+      "name": "Tim Divisi Operasi",
+      "role": "Operator Divisi Operasi",
+      "divisions": ["operasi"],
+      "passwordHash": "scrypt$cfa531ae549b340adf149167247b6c81$b410453b22165977646cea21838dccfa6c3fca475db2f710592adba100ebbd09bb1a7031d7cee25e94f2d8d39421790f8cdf17317db2aac6d468853bff9665ee"
+    }
+  ]
+}

@@ -1,0 +1,152 @@
+{
+  "version": 2,
+  "expectedPartnerCount": 41,
+  "primary": {
+    "book": "wetty",
+    "sheet": "KERTAS KERJA GKP DONI",
+    "range": "A1:V48",
+    "startRow": 6,
+    "endRow": 46,
+    "nameCol": "B",
+    "dateCell": "A1",
+    "totalRow": 47,
+    "headers": {
+      "B2": "NAMA MAKLOON",
+      "E2": "PO GKP",
+      "F2": "KUANTUM GKP ERP SUDAH OLAH (KG)",
+      "V3": "TOTAL KUANTUM FISIK MASUK GUDANG",
+      "B47": "TOTAL"
+    },
+    "metrics": {
+      "gkp_procured": "E",
+      "gkp_milled": "F",
+      "hgl_in": "V"
+    },
+    "warehouse": {
+      "startCol": "L",
+      "endCol": "U",
+      "headerRow": 3
+    }
+  },
+  "byproducts": {
+    "book": "wetty",
+    "sheet": "REKAP HASIL SAMPING",
+    "range": "A1:AM92",
+    "dateCell": "A1",
+    "headers": {
+      "B2": "MITRA",
+      "C2": "IN",
+      "C3": "BEKATUL",
+      "N3": "TOTAL",
+      "C48": "MENIR",
+      "B46": "TOTAL",
+      "B91": "TOTAL",
+      "O2": "SO",
+      "AB2": "SISA STOK",
+      "AM4": "TOTAL"
+    },
+    "blocks": [
+      {
+        "metric": "bran_in",
+        "commodity": "Bekatul",
+        "startRow": 5,
+        "endRow": 45,
+        "nameCol": "B",
+        "valueCol": "N",
+        "totalRow": 46,
+        "headerRow": 4,
+        "startCol": "C",
+        "endCol": "M",
+        "so": {
+          "startCol": "O",
+          "endCol": "Y",
+          "totalCol": "Z"
+        },
+        "stock": {
+          "startCol": "AB",
+          "endCol": "AL",
+          "totalCol": "AM"
+        }
+      },
+      {
+        "metric": "rice_in",
+        "commodity": "Menir",
+        "startRow": 50,
+        "endRow": 90,
+        "nameCol": "B",
+        "valueCol": "N",
+        "totalRow": 91,
+        "headerRow": 49,
+        "startCol": "C",
+        "endCol": "M",
+        "so": {
+          "startCol": "O",
+          "endCol": "Y",
+          "totalCol": "Z"
+        },
+        "stock": {
+          "startCol": "AB",
+          "endCol": "AL",
+          "totalCol": "AM"
+        }
+      }
+    ]
+  },
+  "hglComparator": {
+    "book": "wetty",
+    "sheet": "Rekap Pemasukan per Mitra",
+    "range": "A1:D43",
+    "startRow": 2,
+    "endRow": 42,
+    "nameCol": "B",
+    "valueCol": "D",
+    "headers": {
+      "B1": "NAMA MITRA",
+      "D1": "KUANTUM"
+    }
+  },
+  "detail": {
+    "book": "makloon",
+    "ranges": [
+      "A2:C2",
+      "A6:W6"
+    ],
+    "nameCell": "C2",
+    "cityCell": "C6",
+    "metrics": {
+      "gkp_procured": "K6",
+      "gkp_milled": "Q6",
+      "hgl_erp": "S6",
+      "rice_produced": "V6",
+      "bran_produced": "W6"
+    }
+  },
+  "definitions": {
+    "gkp_procured": "Kandidat pengadaan: PO GKP. Definisi bisnis perlu disahkan.",
+    "gkp_milled": "GKP ERP sudah olah; tidak otomatis sama dengan GKG.",
+    "hgl_in": "Kuantum fisik masuk gudang, bukan kuantum ERP.",
+    "byproduct_in": "Hanya IN bekatul + menir. Cakupan komoditas dan satuan kg perlu disahkan."
+  },
+  "definitionsApproved": false,
+  "profiles": {
+    "book": "wetty",
+    "sheet": "Data Mitra",
+    "range": "A1:Y2000",
+    "startRow": 2,
+    "endRow": 2000,
+    "nameCol": "B",
+    "headers": {
+      "B1": "Nama Mitra",
+      "D1": "Nomor HP",
+      "F1": "Alamat GPS"
+    },
+    "aliases": [
+      {
+        "sourceName": "CV. Nikmat Ketenangan Hati",
+        "partnerId": "M033",
+        "status": "review",
+        "note": "Profil CV Nikmat Ketenangan Hati ditautkan sebagai kandidat untuk rekap CV Nikmat Ketenangan Hati & SJE. Tidak menggabungkan kuantum atau menyatakan identitas bisnis sudah disahkan."
+      }
+    ]
+  }
+}

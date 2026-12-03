@@ -1,0 +1,28 @@
+GKP MONITOR — REVISI V2 LENGKAP
+
+1. Hentikan dashboard versi lama (Ctrl+C).
+2. Ekstrak ZIP ini ke folder BARU; jangan jalankan dari dalam ZIP.
+3. Pastikan Node.js versi 22.16 atau lebih baru sudah terpasang.
+4. Buka terminal pada folder GKP-Monitor (ada package.json).
+5. Jalankan: npm run dev
+6. Buka: http://localhost:5173
+
+Tidak perlu npm install, Python, Docker, atau menggabungkan paket resolver.
+Alternatif Windows: klik RUN_WINDOWS.bat / jalankan npm.cmd run dev.
+
+Sudah disertakan:
+- WETTY terbaru (2) + MAKLOON sumber asli.
+- Biodata/kapasitas/kontak WhatsApp per mitra.
+- 60 koordinat: 41 mitra utama, 14 gudang, 5 mitra tambahan.
+- Peta keseluruhan dan per entitas; peta dasar membutuhkan internet.
+- Persediaan per gudang/mitra/komoditas; HGL hanya pemasukan.
+- 1 mitra tambahan (UD. Sobat Padi) tanpa GPS, tetap ditandai.
+- Trucuk III inventory terpisah tanpa profil/GPS terverifikasi.
+
+Default membaca SNAPSHOT EXCEL, bukan data Google live.
+Panduan Google: docs/KONEKSI_GOOGLE_SHEETS.md
+Perubahan/mapping: docs/REVISI_V2.md
+Pengujian: docs/HASIL_PENGUJIAN_V2.md
+
+Jangan salin data/runtime atau Excel lama ke folder baru.
+Jangan unggah ZIP ini ke publik karena berisi data dan kontak asli.

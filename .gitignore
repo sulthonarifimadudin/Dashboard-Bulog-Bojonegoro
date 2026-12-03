@@ -1,0 +1,19 @@
+.env
+secrets/*
+!secrets/README.md
+data/source/*
+!data/source/README.md
+data/runtime/*
+!data/runtime/.gitkeep
+node_modules/
+*.log
+.DS_Store
+
+*.bak
+*.tmp
+
+# Private source-derived locations and screenshots
+config/locations.json
+docs/KOORDINAT_DARI_LOG_PENGGUNA.txt
+docs/test-evidence*/
+*.pptx
