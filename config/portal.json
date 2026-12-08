@@ -23,20 +23,6 @@
           "status": "active",
           "route": "/rebag.html",
           "badge": "Live · BANPANG & SPHP"
-        },
-        {
-          "id": "ops-gudang-nasional",
-          "name": "Monitoring Stok & Pergerakan Gudang",
-          "description": "Rekapitulasi kapasitas gudang, mutasi harian masuk/keluar, dan pemantauan umur stok.",
-          "status": "planned",
-          "badge": "Segera Hadir"
-        },
-        {
-          "id": "ops-distribusi",
-          "name": "Monitoring Penyaluran & Distribusi",
-          "description": "Pelacakan realisasi penyaluran beras, SPHP, dan bantuan pangan per wilayah.",
-          "status": "planned",
-          "badge": "Segera Hadir"
         }
       ]
     },
