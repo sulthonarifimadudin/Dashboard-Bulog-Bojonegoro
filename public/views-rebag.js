@@ -182,28 +182,28 @@ function renderOverviewTab(filtered, unit) {
   return `
     <div class="kpi-grid rebag-kpi-grid">
       <article class="kpi">
-        <div class="kpi-top"><span class="metric-icon ochre">${icon('warehouse')}</span>${badge(`${banpangRows.length} Proses`, 'amber')}</div>
+        <div class="kpi-top"><span class="metric-icon green">${icon('warehouse')}</span>${badge(`${banpangRows.length} Proses`, 'green')}</div>
         <div class="kpi-label">Kuantum Rebag BANPANG</div>
         <div class="kpi-value">${number(banpangKuantum, unit)}<span>${h(unit)}</span></div>
-        <div class="kpi-footer"><span class="mini-dot ochre"></span><span>${fmtPct(banpangKuantum, totalKuantum)} dari total kuantum</span></div>
+        <div class="kpi-footer"><span class="mini-dot green"></span><span>${fmtPct(banpangKuantum, totalKuantum)} dari total kuantum</span></div>
       </article>
       <article class="kpi">
-        <div class="kpi-top"><span class="metric-icon ochre">${icon('box')}</span>${badge('10 kg / sak', 'amber')}</div>
+        <div class="kpi-top"><span class="metric-icon green">${icon('box')}</span>${badge('10 kg / sak', 'green')}</div>
         <div class="kpi-label">Total Sak Beras BANPANG</div>
         <div class="kpi-value">${fmtSak(banpangSak)}<span>sak</span></div>
-        <div class="kpi-footer"><span class="mini-dot ochre"></span><span>Hasil konversi kuantum ÷ 10 kg</span></div>
+        <div class="kpi-footer"><span class="mini-dot green"></span><span>Hasil konversi kuantum ÷ 10 kg</span></div>
       </article>
       <article class="kpi">
-        <div class="kpi-top"><span class="metric-icon green">${icon('chart')}</span>${badge(`${sphpRows.length} Proses`, 'green')}</div>
+        <div class="kpi-top"><span class="metric-icon ochre">${icon('chart')}</span>${badge(`${sphpRows.length} Proses`, 'amber')}</div>
         <div class="kpi-label">Kuantum Rebag SPHP</div>
         <div class="kpi-value">${number(sphpKuantum, unit)}<span>${h(unit)}</span></div>
-        <div class="kpi-footer"><span class="mini-dot green"></span><span>${fmtPct(sphpKuantum, totalKuantum)} dari total kuantum</span></div>
+        <div class="kpi-footer"><span class="mini-dot ochre"></span><span>${fmtPct(sphpKuantum, totalKuantum)} dari total kuantum</span></div>
       </article>
       <article class="kpi">
-        <div class="kpi-top"><span class="metric-icon green">${icon('wheat')}</span>${badge('5 kg / sak', 'green')}</div>
+        <div class="kpi-top"><span class="metric-icon ochre">${icon('wheat')}</span>${badge('5 kg / sak', 'amber')}</div>
         <div class="kpi-label">Total Sak Beras SPHP</div>
         <div class="kpi-value">${fmtSak(sphpSak)}<span>sak</span></div>
-        <div class="kpi-footer"><span class="mini-dot green"></span><span>Hasil konversi kuantum ÷ 5 kg</span></div>
+        <div class="kpi-footer"><span class="mini-dot ochre"></span><span>Hasil konversi kuantum ÷ 5 kg</span></div>
       </article>
     </div>
 
@@ -223,12 +223,12 @@ function renderOverviewTab(filtered, unit) {
               <span>Total: ${number(totalKuantum, unit)} ${h(unit)}</span>
             </div>
             <div class="rebag-ratio-track" aria-label="Proporsi BANPANG dan SPHP">
-              <div class="rebag-seg-amber" style="width:${banpangShare.toFixed(1)}%"></div>
-              <div class="rebag-seg-green" style="width:${sphpShare.toFixed(1)}%"></div>
+              <div class="rebag-seg-green" style="width:${banpangShare.toFixed(1)}%"></div>
+              <div class="rebag-seg-amber" style="width:${sphpShare.toFixed(1)}%"></div>
             </div>
             <div class="rebag-ratio-legend">
-              <span class="rebag-legend-item"><i class="rebag-dot" style="background:#e89b25"></i>BANPANG: <b>${banpangShare.toFixed(1)}%</b> (${number(banpangKuantum, unit)} ${h(unit)})</span>
-              <span class="rebag-legend-item"><i class="rebag-dot" style="background:#1e874b"></i>SPHP: <b>${sphpShare.toFixed(1)}%</b> (${number(sphpKuantum, unit)} ${h(unit)})</span>
+              <span class="rebag-legend-item"><i class="rebag-dot" style="background:#1e874b"></i>BANPANG: <b>${banpangShare.toFixed(1)}%</b> (${number(banpangKuantum, unit)} ${h(unit)})</span>
+              <span class="rebag-legend-item"><i class="rebag-dot" style="background:#e89b25"></i>SPHP: <b>${sphpShare.toFixed(1)}%</b> (${number(sphpKuantum, unit)} ${h(unit)})</span>
             </div>
           </div>
 
@@ -300,7 +300,7 @@ function renderSingleTypeTab(filtered, unit, jenis) {
   const isSphp = jenis === 'SPHP';
   const sakRuleLabel = isSphp ? '÷ 5' : '÷ 10';
   const sakDivisorText = isSphp ? '5 kg/sak' : '10 kg/sak';
-  const badgeTone = isSphp ? 'green' : 'amber';
+  const badgeTone = isSphp ? 'amber' : 'green';
   const rows = groupByLocation(filtered);
   const totKuantum = rows.reduce((s, r) => s + r.kuantum, 0);
   const totSak = rows.reduce((s, r) => s + r.sak, 0);
@@ -312,16 +312,16 @@ function renderSingleTypeTab(filtered, unit, jenis) {
   return `
     <div class="kpi-grid rebag-kpi-3">
       <article class="kpi">
-        <div class="kpi-top"><span class="metric-icon ${isSphp ? 'green' : 'ochre'}">${icon(isSphp ? 'wheat' : 'warehouse')}</span>${badge(`${totCount} Proses`, badgeTone)}</div>
+        <div class="kpi-top"><span class="metric-icon ${isSphp ? 'ochre' : 'green'}">${icon(isSphp ? 'wheat' : 'warehouse')}</span>${badge(`${totCount} Proses`, badgeTone)}</div>
         <div class="kpi-label">Total Kuantum Rebag ${jenis}</div>
         <div class="kpi-value">${number(totKuantum, unit)}<span>${h(unit)}</span></div>
-        <div class="kpi-footer"><span class="mini-dot ${isSphp ? 'green' : 'ochre'}"></span><span>Kemasan ${sakDivisorText}</span></div>
+        <div class="kpi-footer"><span class="mini-dot ${isSphp ? 'ochre' : 'green'}"></span><span>Kemasan ${sakDivisorText}</span></div>
       </article>
       <article class="kpi">
-        <div class="kpi-top"><span class="metric-icon ${isSphp ? 'green' : 'ochre'}">${icon('box')}</span>${badge(sakDivisorText, badgeTone)}</div>
+        <div class="kpi-top"><span class="metric-icon ${isSphp ? 'ochre' : 'green'}">${icon('box')}</span>${badge(sakDivisorText, badgeTone)}</div>
         <div class="kpi-label">Total Sak Beras ${jenis}</div>
         <div class="kpi-value">${fmtSak(totSak)}<span>sak</span></div>
-        <div class="kpi-footer"><span class="mini-dot ${isSphp ? 'green' : 'ochre'}"></span><span>Kuantum ${jenis} ${sakRuleLabel} kg</span></div>
+        <div class="kpi-footer"><span class="mini-dot ${isSphp ? 'ochre' : 'green'}"></span><span>Kuantum ${jenis} ${sakRuleLabel} kg</span></div>
       </article>
       <article class="kpi">
         <div class="kpi-top"><span class="metric-icon blue">${icon('users')}</span>${badge(`${rows.length} Lokasi`, 'blue')}</div>
@@ -367,7 +367,7 @@ function renderSingleTypeTab(filtered, unit, jenis) {
                 <td class="numeric"><b>${fmtSak(r.sak)}</b> <small class="muted">sak</small></td>
                 <td>
                   <div style="display:flex;align-items:center;gap:8px">
-                    <div class="rebag-inline-track" style="flex:1"><div class="rebag-inline-fill ${isSphp ? 'green' : 'amber'}" style="width:${barPct.toFixed(1)}%"></div></div>
+                    <div class="rebag-inline-track" style="flex:1"><div class="rebag-inline-fill ${isSphp ? 'amber' : 'green'}" style="width:${barPct.toFixed(1)}%"></div></div>
                     <small class="muted" style="width:40px;text-align:right;font-variant-numeric:tabular-nums">${sharePct.toFixed(1)}%</small>
                   </div>
                 </td>
@@ -414,8 +414,8 @@ function renderPeriodTab(filtered, state, unit) {
 
     ${periodRows.length ? `<div class="rebag-period-bars">
       <div class="rebag-ratio-legend" style="margin-bottom:4px">
-        <span class="rebag-legend-item"><i class="rebag-dot" style="background:#e89b25"></i>BANPANG (10 kg/sak)</span>
-        <span class="rebag-legend-item"><i class="rebag-dot" style="background:#1e874b"></i>SPHP (5 kg/sak)</span>
+        <span class="rebag-legend-item"><i class="rebag-dot" style="background:#1e874b"></i>BANPANG (10 kg/sak)</span>
+        <span class="rebag-legend-item"><i class="rebag-dot" style="background:#e89b25"></i>SPHP (5 kg/sak)</span>
       </div>
       ${periodRows.map(p => {
         const wBan = (p.banpangKuantum / maxPeriodKuantum) * 100;
@@ -423,8 +423,8 @@ function renderPeriodTab(filtered, state, unit) {
         return `<div class="rebag-period-bar-row rebag-clickable-row" style="padding:4px 6px;border-radius:6px" data-action="rebag-detail" data-kind="${h(periodMode)}" data-key="${h(p.key)}" data-label="${h(p.label)}" title="Klik untuk rincian ${h(p.label)}">
           <b style="color:#123966">${h(p.label)}</b>
           <div class="rebag-ratio-track" style="height:12px">
-            <div class="rebag-seg-amber" style="width:${wBan.toFixed(1)}%" title="BANPANG: ${number(p.banpangKuantum, unit)} ${unit}"></div>
-            <div class="rebag-seg-green" style="width:${wSphp.toFixed(1)}%" title="SPHP: ${number(p.sphpKuantum, unit)} ${unit}"></div>
+            <div class="rebag-seg-green" style="width:${wBan.toFixed(1)}%" title="BANPANG: ${number(p.banpangKuantum, unit)} ${unit}"></div>
+            <div class="rebag-seg-amber" style="width:${wSphp.toFixed(1)}%" title="SPHP: ${number(p.sphpKuantum, unit)} ${unit}"></div>
           </div>
           <span class="numeric" style="font-weight:650;color:#123966">${number(p.totalKuantum, unit)} ${h(unit)}</span>
         </div>`;
@@ -502,7 +502,7 @@ function renderTransactionsTab(filtered, state, unit) {
           ${pagedRecords.map(r => `<tr>
             <td>${h(r.no)}</td>
             <td>${h(r.tanggal || '—')}</td>
-            <td>${badge(r.jenis, r.jenis === 'SPHP' ? 'green' : 'amber')}</td>
+            <td>${badge(r.jenis, r.jenis === 'SPHP' ? 'amber' : 'green')}</td>
             <td><b>${h(r.locationName)}</b>${r.locationRaw && r.locationRaw !== r.locationName ? `<small class="block muted">${h(r.locationRaw)}</small>` : ''}</td>
             <td>${badge(r.category, r.category === 'Gudang' ? 'blue' : 'green')}</td>
             <td><span class="source-ref">${h(r.noMo || '—')}</span>${r.noSdi ? `<small class="block muted">${h(r.noSdi)}</small>` : ''}</td>
@@ -582,7 +582,7 @@ function renderDetailModal(filtered, state, unit) {
               <td>${idx + 1}</td>
               <td>${h(r.no || '—')}</td>
               <td>${h(r.tanggal || '—')}</td>
-              <td>${badge(r.jenis, r.jenis === 'SPHP' ? 'green' : 'amber')}</td>
+              <td>${badge(r.jenis, r.jenis === 'SPHP' ? 'amber' : 'green')}</td>
               ${detail.kind === 'location' ? '' : `<td><b>${h(r.locationName)}</b> <small class="muted">(${h(r.category)})</small></td>`}
               <td>${h(r.notaDinas || '—')}</td>
               <td><span class="source-ref">${h(r.noMo || '—')}</span>${r.noSdi ? `<small class="block muted">${h(r.noSdi)}</small>` : ''}</td>
