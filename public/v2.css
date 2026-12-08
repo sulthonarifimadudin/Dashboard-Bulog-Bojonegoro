@@ -365,19 +365,20 @@ body.presentation-mode main{max-width:1760px;padding:18px 26px 28px}
 
 /* === Login & Portal Divisi === */
 .auth-shell{position:relative;overflow:hidden;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:32px 36px;background:#0c2647}
-.auth-shell::before{content:'';position:absolute;inset:-20px;background:url('/bulog-kantor-bojonegoro.jpg') center/cover no-repeat;filter:blur(3px) saturate(1.15) brightness(.95);transform:scale(1.03);z-index:0}
-.auth-shell::after{content:'';position:absolute;inset:0;background:linear-gradient(110deg,rgba(7,22,46,.42) 0%,rgba(12,38,71,.62) 55%,rgba(8,26,54,.78) 100%),radial-gradient(circle at 68% 36%,rgba(255,222,145,.2) 0%,transparent 52%);z-index:0}
+.auth-shell::before{content:'';position:absolute;inset:-20px;background:url('/bulog-kantor-bojonegoro.jpg') center/cover no-repeat;filter:blur(2.5px) saturate(1.15) brightness(.95);transform:scale(1.03);z-index:0}
+.auth-shell::after{content:'';position:absolute;inset:0;background:linear-gradient(110deg,rgba(7,22,46,.52) 0%,rgba(12,38,71,.62) 55%,rgba(8,26,54,.76) 100%),radial-gradient(circle at 68% 36%,rgba(255,222,145,.16) 0%,transparent 52%);z-index:0}
 .auth-split{position:relative;z-index:1;width:100%;max-width:980px;display:grid;grid-template-columns:400px 1fr;gap:56px;align-items:center}
-.auth-card{width:100%;background:rgba(255,255,255,.72);backdrop-filter:blur(20px) saturate(1.35);-webkit-backdrop-filter:blur(20px) saturate(1.35);border-radius:24px;padding:32px 30px;border:1px solid rgba(255,255,255,.65);box-shadow:0 24px 60px rgba(6,18,40,.34),0 0 0 1px rgba(255,255,255,.38) inset}
-.auth-panel-head{margin-bottom:20px}
-.auth-panel-head h2{margin:0;font-size:25px;font-weight:800;color:#0c2647;letter-spacing:-.02em}
-.auth-panel-head p{margin:5px 0 0;font-size:13px;color:#334e6f}
-.auth-card .auth-field input{background:rgba(255,255,255,.84);border-color:rgba(195,212,232,.9)}
+.auth-card{width:100%;background:rgba(12,32,62,.32);backdrop-filter:blur(18px) saturate(1.25);-webkit-backdrop-filter:blur(18px) saturate(1.25);border-radius:24px;padding:32px 30px;border:1px solid rgba(255,255,255,.3);box-shadow:0 24px 60px rgba(4,14,32,.38)}
+.auth-panel-head{margin-bottom:20px;text-align:right}
+.auth-panel-head h2{margin:0;font-size:25px;font-weight:800;color:#fff;letter-spacing:-.02em}
+.auth-panel-head p{margin:5px 0 0;font-size:13px;color:#dce8f7}
+.auth-card .auth-field{color:#f1f6fc;text-align:right}
+.auth-card .auth-field input{text-align:left;color:#0c2647;background:rgba(255,255,255,.92);border-color:rgba(255,255,255,.55)}
 .auth-card .auth-field input:focus{background:#fff}
 .auth-hero{display:flex;flex-direction:column;align-items:flex-start;gap:14px;color:#fff}
-.auth-logo-outlined{height:58px;width:auto;display:block;object-fit:contain;filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(1.5px 1.5px 0 #fff) drop-shadow(-1.5px -1.5px 0 #fff) drop-shadow(0 8px 20px rgba(5,16,36,.45))}
-.auth-hero h1{margin:4px 0 0;font-size:clamp(30px,3.6vw,44px);font-weight:800;line-height:1.12;letter-spacing:-.02em;color:#fff;text-shadow:0 6px 26px rgba(5,16,36,.52)}
-.auth-hero h1 span{display:block;font-size:clamp(36px,4.4vw,54px);font-weight:900;letter-spacing:.05em;color:#ffd875;text-shadow:0 6px 26px rgba(5,16,36,.58)}
+.auth-logo-outlined{height:58px;width:auto;display:block;object-fit:contain;filter:drop-shadow(0 0 8px rgba(255,255,255,.95)) drop-shadow(0 0 18px rgba(255,255,255,.7)) drop-shadow(0 6px 18px rgba(5,16,36,.4))}
+.auth-hero h1{margin:4px 0 0;font-size:clamp(34px,3.8vw,46px);font-weight:800;line-height:1.14;letter-spacing:-.02em;color:#fff;text-shadow:0 6px 26px rgba(5,16,36,.52)}
+.auth-hero h1 span{display:block;font-size:inherit;font-weight:inherit;letter-spacing:inherit;color:inherit;text-shadow:inherit}
 .auth-hero p{margin:0;max-width:460px;font-size:14.5px;line-height:1.65;color:#eef4fc;text-shadow:0 2px 14px rgba(5,16,36,.5)}
 @media(max-width:860px){
   .auth-shell{padding:24px 18px}
