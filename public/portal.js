@@ -68,8 +68,7 @@ export function loginView({ username = '', error = '', busy = false }, esc) {
     <div class="auth-split">
       <div class="auth-card">
         <div class="auth-panel-head">
-          <h2>Masuk</h2>
-          <p>Silakan masuk dengan akun Anda.</p>
+          <h2>Selamat Datang</h2>
         </div>
         ${error ? `<div class="auth-error" role="alert">${esc(error)}</div>` : ''}
         <form id="loginForm" class="auth-form">
