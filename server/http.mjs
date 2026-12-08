@@ -7,6 +7,7 @@ import { ROOT } from './config.mjs';
 import { escapeCsv } from './etl/values.mjs';
 import { extractGoogle } from './adapters/google.mjs';
 import { extractAndTransformRebagLive } from './adapters/rebagLive.mjs';
+import { extractReprosesData } from './adapters/reprosesLive.mjs';
 import { transform } from './etl/transform.mjs';
 import { verifyPassword, createSessionToken, getSession, setSessionCookie, clearSessionCookie, readJsonBody } from './auth.mjs';
 
@@ -18,6 +19,8 @@ const types = {
   '.svg': 'image/svg+xml',
   '.json': 'application/json; charset=utf-8',
   '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
   '.ico': 'image/x-icon'
 };
 
@@ -55,6 +58,16 @@ export function createRequestHandler(config, store, pipeline, getPort = () => co
     rebagCache = { at: Date.now(), data };
     return data;
   }
+  let reprosesCache = { data: null, fetchedAt: 0 };
+  const loadReproses = async (force = false) => {
+    const ttl = Math.max(5, config.autoSyncSeconds || 10) * 1000;
+    if (!force && reprosesCache.data && Date.now() - reprosesCache.fetchedAt < ttl) {
+      return reprosesCache.data;
+    }
+    const fresh = await extractReprosesData(config);
+    reprosesCache = { data: fresh, fetchedAt: Date.now() };
+    return fresh;
+  };
 
   return async (req, res) => {
     const port = getPort();
@@ -115,6 +128,8 @@ export function createRequestHandler(config, store, pipeline, getPort = () => co
       }
       try {
         const trigger = req.method === 'GET' ? 'cron' : 'apps_script';
+        rebagCache.at = 0;
+        reprosesCache.fetchedAt = 0;
         const result = await pipeline.run(trigger);
         json(200, { ok: true, trigger, ...result });
       } catch (e) {
@@ -342,6 +357,39 @@ export function createRequestHandler(config, store, pipeline, getPort = () => co
         const rows = [head, ...d.inventory.map(r => [r.warehouseId, r.warehouseName, r.partnerId, r.partnerName, r.commodityLabel, r.in.value, r.in.state, r.so.value, r.so.state, r.stock.value, r.stock.state, r.flags.join(';'), ref(r.in), ref(r.so), ref(r.stock), d.sourceDates[1]?.label, d.sourceDates[0]?.label])];
         res.writeHead(200, { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename="inventory-gudang.csv"' });
         res.end('\uFEFF' + rows.map(r => r.map(escapeCsv).join(',')).join('\r\n'));
+        return;
+      }
+
+      if (url.pathname === '/api/reproses' && req.method === 'GET') {
+        try {
+          const data = await loadReproses(false);
+          json(200, { dataset: data, isCloud: config.isCloud });
+        } catch (e) {
+          json(503, { error: e.message });
+        }
+        return;
+      }
+
+      if (url.pathname === '/api/reproses/sync' && req.method === 'POST') {
+        try {
+          const data = await loadReproses(true);
+          json(200, { ok: true, dataset: data, message: 'Data Reproses berhasil disinkronkan.' });
+        } catch (e) {
+          json(500, { error: e.message });
+        }
+        return;
+      }
+
+      if (url.pathname === '/api/reproses.csv' && req.method === 'GET') {
+        try {
+          const d = await loadReproses(false);
+          const head = ['No', 'No SDI', 'Kuantum Izin SDI (kg)', 'No SPK/PK', 'No MO', 'Tanggal MO', 'Bulan', 'Mitra Makloon', 'Gudang Reproses', 'Gudang Mixing', 'Tipe Proses', 'Jenis Bahan', 'SKU Bahan', 'Bahan Utama (kg)', 'Bahan Mixing (kg)', 'Total Bahan (kg)', 'Susut (%)', 'Hasil Reproses IN Induk (kg)', 'BA Rampung (kg)', 'Scrap (kg)', 'Kemasan Karplas (lembar)', 'No IN Induk', 'No BA Rampung', 'No Scrap', 'Status Dokumen'];
+          const rows = [head, ...d.records.map(r => [r.no, r.sdi, r.sdiQuota ?? '', r.spk, r.mo, r.tanggal || '', r.bulan, r.mitra, r.gudang, r.gudangMixing, r.tipeProses, r.jenisBahan, r.skuBahan, r.bahanUtama, r.bahanMixing, r.totalBahan, r.susutPct ?? '', r.hasilInInduk, r.baRampung, r.scrap, r.kemasanLembar, r.noInInduk || '', r.noBaRampung || '', r.noScrap || '', r.status])];
+          res.writeHead(200, { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename="rekap-reproses-2026.csv"' });
+          res.end('\uFEFF' + rows.map(r => r.map(escapeCsv).join(',')).join('\r\n'));
+        } catch (e) {
+          json(503, { error: e.message });
+        }
         return;
       }
 

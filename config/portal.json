@@ -23,6 +23,14 @@
           "status": "active",
           "route": "/rebag.html",
           "badge": "Live · BANPANG & SPHP"
+        },
+        {
+          "id": "ops-reproses",
+          "name": "Monitoring Reproses Beras 2026",
+          "description": "Pantau realisasi reproses beras per SDI, per mitra, per gudang & SPK, mixing 1:1, susut, scrap, dan progres BA rampung secara real-time.",
+          "status": "active",
+          "route": "#/reproses",
+          "badge": "Live · Reproses"
         }
       ]
     },

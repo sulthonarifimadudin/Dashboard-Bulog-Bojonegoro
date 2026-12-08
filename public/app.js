@@ -2,8 +2,11 @@ import { h, icon, number, date, timeAgo, badge, empty, metricState, sourceRef } 
 import { disposeMaps, mountMaps, focusLocation } from './map.js';
 import { profileSummary, profilePanel, mapOverview, warehouseOverview, warehouseDetails, inventoryTable, inventoryNotice, inventorySourceHtml } from './views-v2.js';
 import { wilayahInfographic } from './views-wilayah.js';
+import { reprosesPage } from './views-reproses.js';
 import { loginView, portalHomeView } from './portal.js';
 let payload = null, fetchError = '', selectedTab = 'profile', pendingSync = false, sheetCheck = '', isChecking = false, toastTimer;
+let reprosesData = null, reprosesSyncing = false, reprosesError = '', reprosesIsCloud = false;
+const reproState = { tab: 'overview', search: '', sdi: 'all', mitra: 'all', gudang: 'all', tipe: 'all', status: 'all', page: 1 };
 let authState = { checked: false, authenticated: false, user: null, showHint: false, loginUser: '', loginError: '', loginBusy: false };
 let portalData = null, portalSearch = '', portalDivision = 'all';
 const state = { unit: localStorage.getItem('gkp-unit') || 'kg', search: '', status: 'all', regionFilter: 'all', scaleFilter: 'all', efficiencyFilter: 'all', progressFilter: 'all', sort: 'name', direction: 1, page: 1, pageSize: 10, chartMetric: 'rendemen_hgl', chartLimit: 8, issueFilter: 'all', issuePage: 1, mapGroup: 'all', mapSearch: '', warehouseSearch: '', warehouseFilter: 'all', inventorySearch: '', inventoryCommodity: 'all', inventoryIncludeEmpty: false, wilayahSelected: 'all', wilayahShowWarehouses: true, wilayahSearch: '', presentationMode: false };
@@ -316,6 +319,21 @@ function render() {
     if (activeId) { const el = document.getElementById(activeId); if (el) { el.focus({ preventScroll: true }); if (selection !== null && el.type === 'search') el.setSelectionRange(selection, selection); } }
     return;
   }
+  if (kind === 'reproses') {
+    document.body.classList.remove('presentation-mode');
+    const validSub = ['overview', 'sdi', 'mitra', 'mo', 'audit'];
+    const sub = page.split('/')[1];
+    reproState.tab = validSub.includes(sub) ? sub : 'overview';
+    app.innerHTML = reprosesPage(reprosesData, reproState, state.unit, {
+      syncing: reprosesSyncing,
+      error: reprosesError,
+      user: authState.user,
+      isCloud: Boolean(reprosesIsCloud || payload?.connection?.isCloud)
+    });
+    document.title = 'Reproses Beras 2026 · Portal BULOG';
+    if (activeId) { const replacement = document.getElementById(activeId); if (replacement) { replacement.focus({ preventScroll: true }); if (selection !== null && replacement.type === 'search') replacement.setSelectionRange(selection, selection); } }
+    return;
+  }
   if (!d()) {
     const error = runtime().latest?.status === 'failed' ? runtime().latest.message : fetchError;
     app.innerHTML = layout(`<div class="welcome-empty"><div class="boot-mark">${icon('wheat')}</div><h1>${error ? 'Sumber belum dapat dibaca' : 'Menyiapkan data monitoring'}</h1><p>${h(error || 'ETL membaca Excel dan memeriksa 41 mitra. Halaman akan terisi otomatis.')}</p>${error ? action('sync', 'Coba sinkronisasi', 'refresh', 'btn primary') : '<span class="spinner"></span>'}<small>Periksa terminal serta pengaturan .env bila proses tidak selesai.</small></div>`, 'Dashboard');
@@ -370,8 +388,35 @@ async function logout() {
   authState.loginError = '';
   payload = null;
   portalData = null;
+  reprosesData = null;
+  reprosesError = '';
   location.hash = '#/home';
   render();
+}
+async function loadReproses(force = false) {
+  if (!authState.authenticated) return;
+  if (force) { reprosesSyncing = true; render(); }
+  try {
+    const res = force
+      ? await fetch('/api/reproses/sync', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-GKP-Request': 'local' }, body: '{}' })
+      : await fetch('/api/reproses', { cache: 'no-store' });
+    if (res.status === 401) { authState.authenticated = false; authState.user = null; render(); return; }
+    const json = await res.json();
+    if (!res.ok) throw Error(json.error || 'Gagal memuat data Reproses.');
+    const fresh = json.dataset || json.data;
+    if (typeof json.isCloud === 'boolean') reprosesIsCloud = json.isCloud;
+    const changed = !reprosesData || reprosesError || force || fresh?.contentHash !== reprosesData?.contentHash;
+    reprosesData = fresh;
+    reprosesError = '';
+    if (force) toast('Data Reproses berhasil disinkronkan.');
+    if (changed) render();
+  } catch (e) {
+    reprosesError = e.message || 'Gagal membaca data Reproses.';
+    if (force) toast(reprosesError);
+    render();
+  } finally {
+    if (force) { reprosesSyncing = false; render(); }
+  }
 }
 async function load() {
   if (!authState.authenticated) return;
@@ -411,7 +456,9 @@ app.addEventListener('submit', async event => {
     authState.loginError = '';
     await loadPortal();
     if (!location.hash || location.hash === '#/') location.hash = '#/home';
-    if (route().split('/')[0] !== 'home') await load();
+    const cur = route().split('/')[0];
+    if (cur === 'reproses') await loadReproses();
+    else if (cur !== 'home') await load();
     render();
   } catch (e) {
     authState.loginBusy = false;
@@ -440,6 +487,25 @@ app.addEventListener('click', async event => {
   if (name === 'prev' || name === 'next') { state.page += name === 'prev' ? -1 : 1; render(); return; }
   if (name === 'issue-prev' || name === 'issue-next') { state.issuePage += name === 'issue-prev' ? -1 : 1; render(); return; }
   if (name === 'detail-tab') { selectedTab = button.dataset.tab; render(); return; }
+  if (name === 'repro-tab') { const nextTab = button.dataset.tab || 'overview'; location.hash = nextTab === 'overview' ? '#/reproses' : `#/reproses/${nextTab}`; return; }
+  if (name === 'repro-filter-sdi') { reproState.sdi = button.dataset.sdi || 'all'; reproState.page = 1; if (location.hash === '#/reproses/mo') render(); else location.hash = '#/reproses/mo'; return; }
+  if (name === 'repro-filter-mitra') { reproState.mitra = button.dataset.mitra || 'all'; reproState.page = 1; if (location.hash === '#/reproses/mo') render(); else location.hash = '#/reproses/mo'; return; }
+  if (name === 'repro-filter-gudang') { reproState.gudang = button.dataset.gudang || 'all'; reproState.page = 1; if (location.hash === '#/reproses/mo') render(); else location.hash = '#/reproses/mo'; return; }
+  if (name === 'repro-quick-chip') {
+    const chip = button.dataset.chip || 'all';
+    reproState.tipe = 'all'; reproState.status = 'all';
+    if (chip === 'reguler') reproState.tipe = 'Reguler';
+    else if (chip === 'mixing') reproState.tipe = 'Mixing 1:1';
+    else if (chip === 'ba_done') reproState.status = 'Selesai (BA Rampung)';
+    else if (chip === 'ba_wait') reproState.status = 'Menunggu BA Rampung';
+    else if (chip === 'review') reproState.status = 'Perlu Tinjau';
+    reproState.page = 1;
+    render();
+    return;
+  }
+  if (name === 'repro-reset-filters') { reproState.search = ''; reproState.sdi = 'all'; reproState.mitra = 'all'; reproState.gudang = 'all'; reproState.tipe = 'all'; reproState.status = 'all'; reproState.page = 1; render(); return; }
+  if (name === 'repro-prev' || name === 'repro-next') { reproState.page = Math.max(1, reproState.page + (name === 'repro-prev' ? -1 : 1)); render(); return; }
+  if (name === 'repro-sync') { await loadReproses(true); return; }
   if (name === 'source') { showSource(button.dataset.metric, button.dataset.id); return; }
   if (name === 'refresh') { await load(); return; }
   if (name === 'copy-env') { try { await navigator.clipboard.writeText(envExample); toast('Contoh konfigurasi disalin. Ganti placeholder ID sebelum digunakan.'); } catch { toast('Salin contoh .env secara manual.'); } return; }
@@ -462,11 +528,17 @@ app.addEventListener('click', async event => {
 });
 app.addEventListener('input', event => {
   if (event.target.id === 'portalSearch') { portalSearch = event.target.value; render(); return; }
+  if (event.target.id === 'repro-search') { reproState.search = event.target.value; reproState.page = 1; render(); return; }
   const fields = { 'mitra-search': 'search', 'map-search': 'mapSearch', 'warehouse-search': 'warehouseSearch', 'inventory-search': 'inventorySearch', 'wilayah-search': 'wilayahSearch' }, key = fields[event.target.id];
   if (key) { state[key] = event.target.value; state.page = 1; render(); }
 });
 app.addEventListener('change', event => {
   const { id, value } = event.target;
+  if (id === 'repro-sdi') { reproState.sdi = value; reproState.page = 1; render(); return; }
+  if (id === 'repro-mitra') { reproState.mitra = value; reproState.page = 1; render(); return; }
+  if (id === 'repro-gudang') { reproState.gudang = value; reproState.page = 1; render(); return; }
+  if (id === 'repro-tipe') { reproState.tipe = value; reproState.page = 1; render(); return; }
+  if (id === 'repro-status') { reproState.status = value; reproState.page = 1; render(); return; }
   if (id === 'mitra-region') { state.regionFilter = value; state.page = 1; }
   else if (id === 'mitra-scale') { state.scaleFilter = value; state.page = 1; }
   else if (id === 'mitra-efficiency') { state.efficiencyFilter = value; state.page = 1; }
@@ -486,15 +558,29 @@ document.getElementById('source-dialog').addEventListener('click', event => { if
 window.addEventListener('hashchange', () => {
   selectedTab = 'profile'; state.page = 1; state.inventorySearch = ''; state.inventoryCommodity = 'all'; state.inventoryIncludeEmpty = false;
   document.body.classList.remove('menu-open');
-  if (authState.authenticated && route().split('/')[0] !== 'home' && !payload) void load();
+  const cur = route().split('/')[0];
+  if (authState.authenticated && cur === 'reproses' && !reprosesData) void loadReproses();
+  else if (authState.authenticated && cur !== 'home' && cur !== 'reproses' && !payload) void load();
   render(); window.scrollTo(0, 0);
 });
 await checkAuth();
 if (authState.authenticated) {
   await loadPortal();
-  if (route().split('/')[0] !== 'home') await load();
+  const cur = route().split('/')[0];
+  if (cur === 'reproses') await loadReproses();
+  else if (cur !== 'home') await load();
 }
 render();
-setInterval(() => { if (authState.authenticated && route().split('/')[0] !== 'home' && (runtime().busy || pendingSync || !d())) void load(); }, 1500);
-setInterval(() => { if (!document.hidden && authState.authenticated && route().split('/')[0] !== 'home' && !runtime().busy && !pendingSync) void load(); }, 5000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden && authState.authenticated && route().split('/')[0] !== 'home') void load(); });
+setInterval(() => { if (authState.authenticated && !['home', 'reproses'].includes(route().split('/')[0]) && (runtime().busy || pendingSync || !d())) void load(); }, 1500);
+setInterval(() => {
+  if (document.hidden || !authState.authenticated) return;
+  const cur = route().split('/')[0];
+  if (cur === 'reproses' && !reprosesSyncing) void loadReproses();
+  else if (cur !== 'home' && !runtime().busy && !pendingSync) void load();
+}, 5000);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden || !authState.authenticated) return;
+  const cur = route().split('/')[0];
+  if (cur === 'reproses') void loadReproses();
+  else if (cur !== 'home') void load();
+});
