@@ -121,7 +121,7 @@ export function portalHomeView({ user, portal, search = '', divisionFilter = 'al
     <header class="portal-topbar">
       <div class="portal-topbar-inner">
         <div class="portal-brand">
-          <div class="portal-logo-wrap"><img src="/bulog-logo.png" alt="Perum BULOG" class="portal-logo-img"></div>
+          <div class="portal-logo-wrap"><img src="/bulog-logo-outlined.png" alt="Perum BULOG" class="portal-logo-img"></div>
           <div class="portal-brand-sep"></div>
           <div>
             <div class="portal-kicker">PERUM BULOG · MENU UTAMA</div>

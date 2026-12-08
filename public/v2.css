@@ -412,8 +412,10 @@ body.presentation-mode main{max-width:1760px;padding:18px 26px 28px}
 .portal-topbar{position:sticky;top:0;z-index:40;background:linear-gradient(95deg,#071a33 0%,#0c284d 55%,#133b6e 100%);color:#fff;border-bottom:3px solid #efa224;box-shadow:0 4px 20px rgba(7,22,44,.18)}
 .portal-topbar-inner{max-width:1320px;margin:0 auto;padding:11px 28px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .portal-brand{display:flex;align-items:center;gap:14px}
-.portal-logo-wrap{background:#fff;padding:6px 12px;border-radius:10px;display:flex;align-items:center;box-shadow:0 2px 8px rgba(4,14,30,.24)}
-.portal-logo-img{height:28px;width:auto;display:block}
+.portal-logo-wrap{background:transparent;padding:0;border-radius:0;display:flex;align-items:center;box-shadow:none}
+.portal-logo-img{height:38px;width:auto;display:block}
+.sidebar .brand-box{background:transparent!important;padding:6px 4px!important;border:0!important;box-shadow:none!important}
+.sidebar .bulog-logo-img{height:48px!important;width:auto!important;max-width:100%;object-fit:contain}
 .portal-brand-sep{width:1px;height:30px;background:rgba(255,255,255,.18)}
 .portal-kicker{font-size:10px;letter-spacing:.12em;color:#ffd073;font-weight:700}
 .portal-brand h1{margin:2px 0 0;font-size:16.5px;font-weight:700;letter-spacing:-.2px;color:#fff}

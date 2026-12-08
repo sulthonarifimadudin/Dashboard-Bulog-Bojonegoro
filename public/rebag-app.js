@@ -39,7 +39,7 @@ function layout(content, title) {
   return `<div class="layout">
     <aside class="sidebar">
       <a class="brand" href="/#/home" aria-label="Menu Utama BULOG">
-        <div class="brand-box"><img src="/bulog-logo.png" alt="BULOG · mengantarkan kebaikan" class="bulog-logo-img"></div>
+        <div class="brand-box"><img src="/bulog-logo-outlined.png" alt="BULOG · mengantarkan kebaikan" class="bulog-logo-img"></div>
       </a>
       <div class="workspace">
         <span class="workspace-mark">R</span>
