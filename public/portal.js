@@ -66,33 +66,29 @@ export function loginView({ username = '', error = '', busy = false }, esc) {
   return `
   <div class="auth-shell">
     <div class="auth-split">
+      <div class="auth-card">
+        <div class="auth-panel-head">
+          <h2>Masuk</h2>
+          <p>Silakan masuk dengan akun Anda.</p>
+        </div>
+        ${error ? `<div class="auth-error" role="alert">${esc(error)}</div>` : ''}
+        <form id="loginForm" class="auth-form">
+          <label class="auth-field">
+            <span>Username</span>
+            <input id="loginUser" name="username" type="text" autocomplete="username" placeholder="Masukkan username" value="${esc(username)}" required>
+          </label>
+          <label class="auth-field">
+            <span>Kata Sandi</span>
+            <input id="loginPass" name="password" type="password" autocomplete="current-password" placeholder="Masukkan kata sandi" required>
+          </label>
+          <button type="submit" class="btn primary auth-submit" ${busy ? 'disabled' : ''}>${busy ? 'Memeriksa...' : 'Masuk ke Portal'}</button>
+        </form>
+      </div>
       <section class="auth-hero">
-        <div class="auth-hero-logo">
-          <img src="/bulog-logo.png" alt="Perum BULOG" class="auth-logo">
-        </div>
-        <h1>Dashboard Bulog Bojonegoro</h1>
-        <p>Perum BULOG · Kantor Cabang Bojonegoro</p>
+        <img src="/bulog-logo-cropped.png" alt="Perum BULOG" class="auth-logo-outlined">
+        <h1><span>DASHBOARD</span>Bulog Bojonegoro</h1>
+        <p>Pusat pemantauan rekapitulasi data, realisasi, dan perkembangan kinerja operasional di setiap divisi secara terpadu dan real-time.</p>
       </section>
-      <aside class="auth-panel">
-        <div class="auth-card">
-          <div class="auth-panel-head">
-            <h2>Masuk</h2>
-            <p>Gunakan akun Anda untuk melanjutkan.</p>
-          </div>
-          ${error ? `<div class="auth-error" role="alert">${esc(error)}</div>` : ''}
-          <form id="loginForm" class="auth-form">
-            <label class="auth-field">
-              <span>Username</span>
-              <input id="loginUser" name="username" type="text" autocomplete="username" placeholder="Masukkan username" value="${esc(username)}" required>
-            </label>
-            <label class="auth-field">
-              <span>Kata Sandi</span>
-              <input id="loginPass" name="password" type="password" autocomplete="current-password" placeholder="Masukkan kata sandi" required>
-            </label>
-            <button type="submit" class="btn primary auth-submit" ${busy ? 'disabled' : ''}>${busy ? 'Memeriksa...' : 'Masuk ke Portal'}</button>
-          </form>
-        </div>
-      </aside>
     </div>
   </div>`;
 }
