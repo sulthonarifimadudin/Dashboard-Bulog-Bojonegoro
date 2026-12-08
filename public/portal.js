@@ -84,7 +84,7 @@ export function loginView({ username = '', error = '', busy = false }, esc) {
         </form>
       </div>
       <section class="auth-hero">
-        <img src="/bulog-logo-cropped.png" alt="Perum BULOG" class="auth-logo-outlined">
+        <img src="/bulog-logo.png" alt="Perum BULOG" class="auth-logo-outlined">
         <h1><span>DASHBOARD</span>Bulog Bojonegoro</h1>
         <p>Pusat pemantauan rekapitulasi data, realisasi, dan perkembangan kinerja operasional di setiap divisi secara terpadu dan real-time.</p>
       </section>
