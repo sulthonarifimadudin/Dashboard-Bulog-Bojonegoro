@@ -62,50 +62,37 @@ function todayLabel() {
   }
 }
 
-export function loginView({ username = '', error = '', busy = false, showHint = true }, esc) {
+export function loginView({ username = '', error = '', busy = false }, esc) {
   return `
   <div class="auth-shell">
     <div class="auth-split">
       <section class="auth-hero">
-        <div class="auth-hero-badge">
-          <span class="portal-pulse-gold"></span>
-          <span>PERUM BULOG · KANTOR CABANG BOJONEGORO</span>
+        <div class="auth-hero-logo">
+          <img src="/bulog-logo.png" alt="Perum BULOG" class="auth-logo">
         </div>
         <h1>Dashboard Bulog Bojonegoro</h1>
-        <p>Portal kendali operasional terpadu lintas divisi — pemantauan Pengolahan GKP, Rebagging, Reproses Beras, hingga Pengadaan dan Persediaan secara real-time.</p>
-        <div class="auth-hero-pills">
-          <span>Divisi Operasi</span>
-          <span>Pengadaan &amp; PPP</span>
-          <span>PPU · Akuntansi · Minku</span>
-        </div>
+        <p>Perum BULOG · Kantor Cabang Bojonegoro</p>
       </section>
-      <div class="auth-card">
-        <div class="auth-brand">
-          <img src="/bulog-logo.png" alt="BULOG" class="auth-logo">
-          <div>
-            <div class="auth-kicker">MASUK KE PORTAL</div>
-            <h2>Portal Lintas Divisi</h2>
+      <aside class="auth-panel">
+        <div class="auth-card">
+          <div class="auth-panel-head">
+            <h2>Masuk</h2>
+            <p>Gunakan akun Anda untuk melanjutkan.</p>
           </div>
+          ${error ? `<div class="auth-error" role="alert">${esc(error)}</div>` : ''}
+          <form id="loginForm" class="auth-form">
+            <label class="auth-field">
+              <span>Username</span>
+              <input id="loginUser" name="username" type="text" autocomplete="username" placeholder="Masukkan username" value="${esc(username)}" required>
+            </label>
+            <label class="auth-field">
+              <span>Kata Sandi</span>
+              <input id="loginPass" name="password" type="password" autocomplete="current-password" placeholder="Masukkan kata sandi" required>
+            </label>
+            <button type="submit" class="btn primary auth-submit" ${busy ? 'disabled' : ''}>${busy ? 'Memeriksa...' : 'Masuk ke Portal'}</button>
+          </form>
         </div>
-        <p class="auth-subtitle">Silakan masuk dengan akun Anda untuk mengakses dashboard operasional.</p>
-        ${error ? `<div class="auth-error" role="alert">${esc(error)}</div>` : ''}
-        <form id="loginForm" class="auth-form">
-          <label class="auth-field">
-            <span>Username</span>
-            <input id="loginUser" name="username" type="text" autocomplete="username" placeholder="Masukkan username" value="${esc(username)}" required>
-          </label>
-          <label class="auth-field">
-            <span>Kata Sandi</span>
-            <input id="loginPass" name="password" type="password" autocomplete="current-password" placeholder="Masukkan kata sandi" required>
-          </label>
-          <button type="submit" class="btn primary auth-submit" ${busy ? 'disabled' : ''}>${busy ? 'Memeriksa...' : 'Masuk ke Portal'}</button>
-        </form>
-        ${showHint ? `<div class="auth-hint">
-          <b>Akun bawaan lokal:</b>
-          <span><code>admin</code> / <code>bulog2026</code> (Semua Divisi)</span>
-          <span><code>operasi</code> / <code>operasi2026</code> (Divisi Operasi)</span>
-        </div>` : ''}
-      </div>
+      </aside>
     </div>
   </div>`;
 }
