@@ -364,10 +364,9 @@ body.presentation-mode main{max-width:1760px;padding:18px 26px 28px}
 }
 
 /* === Login & Portal Divisi === */
-html,body{overscroll-behavior:none}
 .auth-shell{position:relative;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:32px 36px;background:#0c2647}
-.auth-shell::before{content:'';position:fixed;inset:-20px;background:url('/bulog-kantor-bojonegoro.jpg') center/cover no-repeat;filter:blur(2.5px) saturate(1.15) brightness(.95);transform:scale(1.03);pointer-events:none;z-index:0}
-.auth-shell::after{content:'';position:fixed;inset:0;background:linear-gradient(110deg,rgba(7,22,46,.52) 0%,rgba(12,38,71,.62) 55%,rgba(8,26,54,.76) 100%),radial-gradient(circle at 68% 36%,rgba(255,222,145,.16) 0%,transparent 52%);pointer-events:none;z-index:0}
+.auth-shell::before{content:'';position:fixed;inset:-60px;background:url('/bulog-kantor-bojonegoro.jpg') center/cover no-repeat;filter:blur(2.5px) saturate(1.15) brightness(.95);transform:scale(1.03);pointer-events:none;z-index:0}
+.auth-shell::after{content:'';position:fixed;inset:-60px;background:linear-gradient(110deg,rgba(7,22,46,.52) 0%,rgba(12,38,71,.62) 55%,rgba(8,26,54,.76) 100%),radial-gradient(circle at 68% 36%,rgba(255,222,145,.16) 0%,transparent 52%);pointer-events:none;z-index:0}
 .auth-split{position:relative;z-index:1;width:100%;max-width:920px;margin:0 auto;display:grid;grid-template-columns:minmax(320px,380px) minmax(360px,460px);gap:56px;justify-content:center;align-items:center}
 .auth-card{width:100%;background:transparent;border:0;box-shadow:none;padding:8px 0}
 .auth-panel-head{margin-bottom:22px;text-align:right}
@@ -407,7 +406,7 @@ html,body{overscroll-behavior:none}
 .p-ico.xs{width:13px;height:13px}
 
 .portal-shell{position:relative;min-height:100vh;display:flex;flex-direction:column;background:radial-gradient(circle at 12% 0%,rgba(218,234,252,.85) 0%,transparent 42%),radial-gradient(circle at 88% 8%,rgba(254,240,210,.78) 0%,transparent 36%),#eef3fa;color:#10233c}
-.portal-shell::before{content:'';position:fixed;inset:0;background:url('/bulog-kantor-bojonegoro.jpg') center/cover no-repeat;opacity:.14;filter:blur(7px) saturate(1.12);transform:scale(1.03);pointer-events:none;z-index:0}
+.portal-shell::before{content:'';position:fixed;inset:-60px;background:url('/bulog-kantor-bojonegoro.jpg') center/cover no-repeat;opacity:.14;filter:blur(7px) saturate(1.12);transform:scale(1.03);pointer-events:none;z-index:0}
 .portal-topbar,.portal-main,.portal-footer{position:relative;z-index:1}
 
 .portal-topbar{position:sticky;top:0;z-index:40;background:linear-gradient(95deg,#071a33 0%,#0c284d 55%,#133b6e 100%);color:#fff;border-bottom:3px solid #efa224;box-shadow:0 4px 20px rgba(7,22,44,.18)}
@@ -504,7 +503,7 @@ html,body{overscroll-behavior:none}
 .portal-reset-btn{margin-top:4px;border:1px solid #c6d8ec;background:#fff;color:#184e8e;padding:7px 14px;border-radius:9px;font-size:12px;font-weight:650}
 .portal-reset-btn:hover{background:#edf4fc}
 
-.portal-footer{position:sticky;bottom:0;z-index:30;border-top:1px solid #dce6f2;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);margin-top:auto}
+.portal-footer{border-top:1px solid #dce6f2;background:#fff;margin-top:auto}
 .portal-footer-inner{max-width:1320px;margin:0 auto;padding:13px 28px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:11.5px;color:#627992}
 .portal-footer-inner b{color:#0c2647}
 
@@ -565,12 +564,11 @@ html,body{overscroll-behavior:none}
 
 /* === Dreamy Office Backdrop untuk Semua Halaman Dashboard === */
 .main-shell{position:relative;background:radial-gradient(circle at 14% 4%,rgba(222,236,252,.72) 0%,transparent 44%),radial-gradient(circle at 88% 8%,rgba(254,242,216,.65) 0%,transparent 36%),#f1f5fa}
-.main-shell::before{content:'';position:fixed;top:0;right:0;bottom:0;left:260px;background:url('/bulog-kantor-bojonegoro.jpg') center/cover no-repeat;opacity:.12;filter:blur(7px) saturate(1.1);transform:scale(1.03);pointer-events:none;z-index:0}
+.main-shell::before{content:'';position:fixed;top:-60px;right:-60px;bottom:-60px;left:260px;background:url('/bulog-kantor-bojonegoro.jpg') center/cover no-repeat;opacity:.12;filter:blur(7px) saturate(1.1);transform:scale(1.03);pointer-events:none;z-index:0}
 .main-shell > .topbar,.main-shell > main,.main-shell > .footer{position:relative;z-index:1}
 .main-shell > .topbar{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
-.main-shell > .footer{position:sticky;bottom:0;z-index:30;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid #d9e3f0}
 .main-shell .panel,.main-shell .kpi{background:rgba(255,255,255,.88);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-.main-shell .sync-strip{background:rgba(255,255,255,.78);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:10px 16px;border-radius:12px;border:1px solid rgba(212,225,240,.9);box-shadow:0 2px 10px rgba(12,38,71,.035)}
+.main-shell .sync-strip{background:rgba(255,255,255,.78);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:10px 16px;margin-bottom:16px;border-radius:12px;border:1px solid rgba(212,225,240,.9);box-shadow:0 2px 10px rgba(12,38,71,.035)}
 @media(max-width:1024px){.main-shell::before{left:0}}
 @media print{
   .main-shell{background:#fff!important}
