@@ -17,6 +17,14 @@
           "badge": "Live · 41 Mitra"
         },
         {
+          "id": "rebag-monitor",
+          "name": "Monitoring Rebagging Beras (BANPANG & SPHP)",
+          "description": "Klasifikasi rebag BANPANG (10 kg/sak) dan SPHP (5 kg/sak) per Gudang & Mitra berdasarkan RAW_MAKLOON_PROFIL, lengkap dengan filter bulanan dan tahunan.",
+          "status": "active",
+          "route": "/rebag.html",
+          "badge": "Live · BANPANG & SPHP"
+        },
+        {
           "id": "ops-gudang-nasional",
           "name": "Monitoring Stok & Pergerakan Gudang",
           "description": "Rekapitulasi kapasitas gudang, mutasi harian masuk/keluar, dan pemantauan umur stok.",

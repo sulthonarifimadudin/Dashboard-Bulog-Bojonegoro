@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#184e8e">
+  <meta name="description" content="Dashboard Monitoring Rebagging Beras BANPANG & SPHP · Divisi Operasi BULOG Bojonegoro.">
+  <title>Monitoring Rebagging · Portal BULOG</title>
+  <link rel="icon" type="image/x-icon" href="/favicon.ico?v=bulog">
+  <link rel="shortcut icon" type="image/x-icon" href="/favicon.ico?v=bulog">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/v2.css">
+  <style>
+    .rebag-kpi-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .rebag-kpi-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .rebag-split-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+    .rebag-split-grid .panel {
+      margin-bottom: 0;
+    }
+    .rebag-overview-body {
+      padding: 4px 22px 22px;
+      display: grid;
+      gap: 18px;
+    }
+    .rebag-ratio-block {
+      display: grid;
+      gap: 8px;
+    }
+    .rebag-ratio-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 11px;
+      color: #26486d;
+    }
+    .rebag-ratio-head b { font-weight: 650; }
+    .rebag-ratio-track {
+      height: 14px;
+      border-radius: 999px;
+      background: #edf3fb;
+      overflow: hidden;
+      display: flex;
+    }
+    .rebag-seg-amber { background: #e89b25; height: 100%; transition: width .25s ease; }
+    .rebag-seg-green { background: #1e874b; height: 100%; transition: width .25s ease; }
+    .rebag-seg-blue  { background: #184e8e; height: 100%; transition: width .25s ease; }
+    .rebag-ratio-legend {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 10px;
+      color: #526f90;
+    }
+    .rebag-legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .rebag-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 3px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .rebag-mini-cards {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .rebag-mini-card {
+      padding: 13px 15px;
+      border-radius: 9px;
+      border: 1px solid #e1ebf6;
+      background: #f8fbff;
+    }
+    .rebag-mini-card.green-soft {
+      background: #f4fbf7;
+      border-color: #d7efe0;
+    }
+    .rebag-mini-card small {
+      display: block;
+      font-size: 10px;
+      color: #5a7695;
+      margin-bottom: 4px;
+    }
+    .rebag-mini-card strong {
+      display: block;
+      font-size: 17px;
+      color: #10355e;
+      font-weight: 650;
+      font-variant-numeric: tabular-nums;
+    }
+    .rebag-mini-card span {
+      display: block;
+      font-size: 9.5px;
+      color: #6683a3;
+      margin-top: 3px;
+    }
+    .rebag-top-list {
+      padding: 4px 22px 18px;
+      display: grid;
+      gap: 13px;
+    }
+    .rebag-top-row {
+      display: grid;
+      gap: 6px;
+    }
+    .rebag-top-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 10.5px;
+    }
+    .rebag-top-name {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      color: #123966;
+      font-weight: 600;
+    }
+    .rebag-top-name span.truncate {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .rebag-rank-badge {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      background: #edf4fc;
+      color: #184e8e;
+      font-size: 9.5px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .rebag-top-val {
+      font-variant-numeric: tabular-nums;
+      color: #123966;
+      font-weight: 650;
+      white-space: nowrap;
+    }
+    .rebag-inline-track {
+      height: 7px;
+      border-radius: 999px;
+      background: #eef4fb;
+      overflow: hidden;
+    }
+    .rebag-inline-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: #2b6cb0;
+    }
+    .rebag-inline-fill.amber { background: #e89b25; }
+    .rebag-inline-fill.green { background: #1e874b; }
+    .rebag-panel-foot {
+      padding: 12px 22px 16px;
+      border-top: 1px solid #edf3fa;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .rebag-period-bars {
+      padding: 4px 22px 18px;
+      display: grid;
+      gap: 12px;
+      border-bottom: 1px solid #edf3fa;
+    }
+    .rebag-period-bar-row {
+      display: grid;
+      grid-template-columns: 120px minmax(0, 1fr) 115px;
+      align-items: center;
+      gap: 12px;
+      font-size: 10px;
+    }
+    .rebag-clickable-row {
+      cursor: pointer;
+      transition: background .15s ease;
+    }
+    .rebag-clickable-row:hover {
+      background: #eef5fd !important;
+    }
+    .rebag-row-hint {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 9px;
+      color: #184e8e;
+      font-weight: 600;
+      margin-left: 6px;
+      opacity: .75;
+    }
+    .rebag-clickable-row:hover .rebag-row-hint {
+      opacity: 1;
+    }
+    .rebag-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(12, 31, 56, .48);
+      backdrop-filter: blur(2px);
+      z-index: 1200;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+    }
+    .rebag-modal {
+      width: min(1040px, 100%);
+      max-height: 86vh;
+      background: #fff;
+      border-radius: 14px;
+      border: 1px solid #d4e2f2;
+      box-shadow: 0 24px 60px rgba(10, 32, 60, .24);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .rebag-modal-head {
+      padding: 18px 22px;
+      border-bottom: 1px solid #e4edf7;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      background: #f8fbff;
+    }
+    .rebag-modal-head h3 {
+      font-size: 15px;
+      color: #10355e;
+      font-weight: 700;
+      margin: 0;
+    }
+    .rebag-modal-head p {
+      font-size: 10.5px;
+      color: #5b7796;
+      margin: 4px 0 0;
+    }
+    .rebag-modal-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 12px 22px;
+      border-bottom: 1px solid #edf3fa;
+      background: #fff;
+    }
+    .rebag-chip {
+      padding: 6px 11px;
+      border-radius: 8px;
+      background: #f2f7fd;
+      border: 1px solid #dce8f5;
+      font-size: 10px;
+      color: #1c4676;
+    }
+    .rebag-chip b { font-weight: 700; }
+    .rebag-modal-body {
+      overflow: auto;
+      flex: 1;
+    }
+    @media (max-width: 1100px) {
+      .rebag-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .rebag-kpi-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .rebag-split-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .rebag-kpi-grid, .rebag-kpi-3, .rebag-mini-cards { grid-template-columns: 1fr; }
+      .rebag-period-bar-row { grid-template-columns: 95px minmax(0, 1fr) 85px; gap: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <div class="boot">
+      <div class="boot-mark">RBG</div>
+      <h1>Menyiapkan Dashboard Rebagging</h1>
+      <p>Memuat data live REKAP REBAGGING 2026 &amp; klasifikasi Gudang/Mitra dari Google Sheets.</p>
+      <span class="spinner"></span>
+    </div>
+  </div>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="/rebag-app.js"></script>
+</body>
+</html>

@@ -6,6 +6,7 @@ import { URL } from 'node:url';
 import { ROOT } from './config.mjs';
 import { escapeCsv } from './etl/values.mjs';
 import { extractGoogle } from './adapters/google.mjs';
+import { extractAndTransformRebagLive } from './adapters/rebagLive.mjs';
 import { transform } from './etl/transform.mjs';
 import { verifyPassword, createSessionToken, getSession, setSessionCookie, clearSessionCookie, readJsonBody } from './auth.mjs';
 
@@ -45,6 +46,15 @@ function filterPortalForUser(portal, user) {
 
 export function createRequestHandler(config, store, pipeline, getPort = () => config.port) {
   let checking = false;
+  let rebagCache = { at: 0, data: null };
+  async function getRebagData(force = false) {
+    if (!force && rebagCache.data && Date.now() - rebagCache.at < 15000) {
+      return rebagCache.data;
+    }
+    const data = await extractAndTransformRebagLive(config);
+    rebagCache = { at: Date.now(), data };
+    return data;
+  }
 
   return async (req, res) => {
     const port = getPort();
@@ -255,6 +265,33 @@ export function createRequestHandler(config, store, pipeline, getPort = () => co
       if (url.pathname === '/api/dashboard' && req.method === 'GET') {
         const d = await store.getCurrent();
         json(d ? 200 : 503, d ? { totals: d.totals, coverage: d.coverage, sourceDates: d.sourceDates } : { error: 'Belum ada snapshot valid.' });
+        return;
+      }
+
+      if (url.pathname === '/api/rebag' && req.method === 'GET') {
+        try {
+          const force = url.searchParams.get('refresh') === '1';
+          const data = await getRebagData(force);
+          json(200, { ok: true, data });
+        } catch (e) {
+          json(502, { ok: false, error: 'Gagal membaca data Rebagging: ' + e.message });
+        }
+        return;
+      }
+
+      if (url.pathname === '/api/rebag.csv' && req.method === 'GET') {
+        const data = await getRebagData(false);
+        const head = ['No', 'No SDI', 'Jenis Rebag', 'Gudang / Mitra', 'Kategori Lokasi', 'Nama Profil Terpetakan', 'No Nota Dinas', 'No MO', 'Tanggal Rebag', 'Bulan', 'Tahun', 'Kuantum Rebag (kg)', 'Total Kuantum (kg)', 'Total Sak Beras (sak)', 'Tarif (Rp)', 'Biaya Rebagging (Rp)'];
+        const rows = [
+          head,
+          ...(data.records || []).map(r => [
+            r.no, r.noSdi, r.jenis, r.locationRaw, r.category, r.locationName,
+            r.notaDinas, r.noMo, r.tanggal, r.monthKey, r.year ?? '',
+            r.kuantum, r.kuantum, r.totalSak, r.tarif, r.biaya
+          ])
+        ];
+        res.writeHead(200, { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename="master-data-rebag.csv"' });
+        res.end('\uFEFF' + rows.map(r => r.map(escapeCsv).join(',')).join('\r\n'));
         return;
       }
 
