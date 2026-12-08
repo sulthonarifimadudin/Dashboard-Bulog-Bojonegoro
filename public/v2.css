@@ -364,14 +364,29 @@ body.presentation-mode main{max-width:1760px;padding:18px 26px 28px}
 }
 
 /* === Login & Portal Divisi === */
-.auth-shell{position:relative;overflow:hidden;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:#0c2647}
-.auth-shell::before{content:'';position:absolute;inset:-24px;background:url('/bulog-kantor-bojonegoro.jpg') center/cover no-repeat;filter:blur(3.5px) saturate(1.14) brightness(.96);transform:scale(1.04);z-index:0}
-.auth-shell::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(8,26,54,.64) 0%,rgba(20,64,120,.46) 52%,rgba(239,162,36,.24) 100%),radial-gradient(circle at 75% 22%,rgba(255,226,155,.26) 0%,transparent 48%);z-index:0}
-.auth-card{position:relative;z-index:1;width:100%;max-width:440px;background:rgba(255,255,255,.88);backdrop-filter:blur(18px) saturate(1.25);-webkit-backdrop-filter:blur(18px) saturate(1.25);border-radius:20px;padding:30px;box-shadow:0 28px 68px rgba(7,20,44,.38),0 0 0 1px rgba(255,255,255,.55) inset;border:1px solid rgba(255,255,255,.65)}
+.auth-shell{position:relative;overflow:hidden;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:32px 40px;background:#0c2647}
+.auth-shell::before{content:'';position:absolute;inset:-24px;background:url('/bulog-kantor-bojonegoro.jpg') center/cover no-repeat;filter:blur(2.5px) saturate(1.15) brightness(.95);transform:scale(1.03);z-index:0}
+.auth-shell::after{content:'';position:absolute;inset:0;background:linear-gradient(105deg,rgba(7,22,46,.8) 0%,rgba(12,38,71,.58) 48%,rgba(20,64,120,.36) 100%),radial-gradient(circle at 72% 24%,rgba(255,222,145,.24) 0%,transparent 48%);z-index:0}
+.auth-split{position:relative;z-index:1;width:100%;max-width:1120px;display:grid;grid-template-columns:1.15fr 430px;gap:48px;align-items:center}
+.auth-hero{color:#fff;display:grid;gap:16px;padding-right:12px}
+.auth-hero-badge{display:inline-flex;align-items:center;gap:8px;justify-self:start;padding:6px 14px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.24);backdrop-filter:blur(8px);font-size:11.5px;font-weight:700;letter-spacing:.08em;color:#ffe099}
+.auth-hero h1{margin:0;font-size:clamp(34px,4.2vw,52px);font-weight:850;line-height:1.08;letter-spacing:-.025em;color:#fff;text-shadow:0 6px 26px rgba(5,16,36,.52)}
+.auth-hero p{margin:0;max-width:540px;font-size:15px;line-height:1.65;color:#e4eefb;text-shadow:0 2px 12px rgba(5,16,36,.45)}
+.auth-hero-pills{display:flex;gap:9px;flex-wrap:wrap;margin-top:4px}
+.auth-hero-pills span{padding:6px 13px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(8px);font-size:12px;font-weight:600;color:#fff}
+.auth-card{position:relative;z-index:1;width:100%;max-width:440px;justify-self:end;background:rgba(255,255,255,.9);backdrop-filter:blur(18px) saturate(1.25);-webkit-backdrop-filter:blur(18px) saturate(1.25);border-radius:20px;padding:30px;box-shadow:0 28px 68px rgba(7,20,44,.42),0 0 0 1px rgba(255,255,255,.58) inset;border:1px solid rgba(255,255,255,.68)}
 .auth-brand{display:flex;align-items:center;gap:14px;margin-bottom:14px}
 .auth-logo{height:44px;width:auto;object-fit:contain}
 .auth-kicker{font-size:11px;font-weight:700;letter-spacing:.08em;color:#184e8e}
-.auth-brand h1{margin:2px 0 0;font-size:20px;color:#0c2647}
+.auth-brand h1,.auth-brand h2{margin:2px 0 0;font-size:20px;color:#0c2647}
+@media(max-width:900px){
+  .auth-shell{padding:24px 18px}
+  .auth-split{grid-template-columns:1fr;gap:24px;max-width:440px}
+  .auth-hero{text-align:center;justify-items:center;padding-right:0}
+  .auth-hero-badge{justify-self:center}
+  .auth-hero-pills{justify-content:center}
+  .auth-card{justify-self:center}
+}
 .auth-subtitle{margin:0 0 18px;font-size:13px;line-height:1.5;color:#52657d}
 .auth-error{background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;padding:10px 12px;border-radius:10px;font-size:13px;margin-bottom:14px}
 .auth-form{display:grid;gap:14px}
