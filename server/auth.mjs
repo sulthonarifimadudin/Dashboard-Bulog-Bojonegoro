@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 
 export const SESSION_COOKIE = 'gkp_session';
+export const DEV_COOKIE = 'gkp_dev';
 const DEFAULT_TTL_MS = 12 * 60 * 60 * 1000;
 
 export function verifyPassword(password, storedHash) {
@@ -78,6 +79,52 @@ export function setSessionCookie(res, token, secure = false) {
 
 export function clearSessionCookie(res, secure = false) {
   res.setHeader('Set-Cookie', `${SESSION_COOKIE}=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0${secure ? '; Secure' : ''}`);
+}
+
+export function createDevToken(secret, ttlMs = DEFAULT_TTL_MS) {
+  const payloadB64 = Buffer.from(JSON.stringify({ dev: true, exp: Date.now() + ttlMs }), 'utf8').toString('base64url');
+  return `${payloadB64}.${sign(payloadB64, secret)}`;
+}
+
+export function verifyDevToken(token, secret) {
+  if (typeof token !== 'string' || !token.includes('.')) return false;
+  const [payloadB64, sig] = token.split('.');
+  if (!payloadB64 || !sig) return false;
+  const expectedSig = sign(payloadB64, secret);
+  const sigBuf = Buffer.from(sig, 'utf8');
+  const expBuf = Buffer.from(expectedSig, 'utf8');
+  if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) return false;
+  try {
+    const parsed = JSON.parse(Buffer.from(payloadB64, 'base64url').toString('utf8'));
+    return Boolean(parsed?.dev && typeof parsed.exp === 'number' && parsed.exp > Date.now());
+  } catch {
+    return false;
+  }
+}
+
+export function isDeveloperSession(session, config, req = null) {
+  if (!config?.authRequired) return true;
+  if (session?.role === 'Admin Portal' || session?.role === 'Developer') return true;
+  if (req) {
+    const cookies = parseCookies(req.headers.cookie);
+    if (verifyDevToken(cookies[DEV_COOKIE], config.authSecret)) return true;
+  }
+  return false;
+}
+
+export function appendSetCookie(res, cookieStr) {
+  const prev = res.getHeader('Set-Cookie');
+  if (!prev) res.setHeader('Set-Cookie', cookieStr);
+  else if (Array.isArray(prev)) res.setHeader('Set-Cookie', [...prev, cookieStr]);
+  else res.setHeader('Set-Cookie', [prev, cookieStr]);
+}
+
+export function setDevCookie(res, token, secure = false) {
+  appendSetCookie(res, `${DEV_COOKIE}=${encodeURIComponent(token)}; HttpOnly; SameSite=Lax; Path=/; Max-Age=43200${secure ? '; Secure' : ''}`);
+}
+
+export function clearDevCookie(res, secure = false) {
+  appendSetCookie(res, `${DEV_COOKIE}=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0${secure ? '; Secure' : ''}`);
 }
 
 export function readJsonBody(req, maxBytes = 16384) {

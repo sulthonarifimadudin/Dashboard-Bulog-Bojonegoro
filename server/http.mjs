@@ -9,7 +9,7 @@ import { extractGoogle } from './adapters/google.mjs';
 import { extractAndTransformRebagLive } from './adapters/rebagLive.mjs';
 import { extractReprosesData } from './adapters/reprosesLive.mjs';
 import { transform } from './etl/transform.mjs';
-import { verifyPassword, createSessionToken, getSession, setSessionCookie, clearSessionCookie, readJsonBody } from './auth.mjs';
+import { verifyPassword, createSessionToken, getSession, setSessionCookie, clearSessionCookie, readJsonBody, createDevToken, isDeveloperSession, setDevCookie, clearDevCookie } from './auth.mjs';
 
 const types = {
   '.html': 'text/html; charset=utf-8',
@@ -168,7 +168,14 @@ export function createRequestHandler(config, store, pipeline, getPort = () => co
         const session = getSession(req, config);
         const authenticated = !config.authRequired || Boolean(session);
         const user = session || (!config.authRequired ? { username: 'local', name: 'Mode Lokal', role: 'Admin Portal', divisions: ['all'] } : null);
-        json(200, { authRequired: config.authRequired, authenticated, user, showHint: !config.isCloud, isCloud: config.isCloud });
+        json(200, {
+          authRequired: config.authRequired,
+          authenticated,
+          user,
+          isDeveloper: authenticated ? isDeveloperSession(user, config, req) : false,
+          showHint: !config.isCloud,
+          isCloud: config.isCloud
+        });
         return;
       }
       if (url.pathname === '/api/auth/login' && req.method === 'POST') {
@@ -182,11 +189,13 @@ export function createRequestHandler(config, store, pipeline, getPort = () => co
         }
         const token = createSessionToken(found, config.authSecret);
         setSessionCookie(res, token, isSecure);
-        json(200, { ok: true, user: { username: found.username, name: found.name, role: found.role, divisions: found.divisions } });
+        const userObj = { username: found.username, name: found.name, role: found.role, divisions: found.divisions };
+        json(200, { ok: true, user: userObj, isDeveloper: isDeveloperSession(userObj, config, req) });
         return;
       }
       if (url.pathname === '/api/auth/logout' && req.method === 'POST') {
         clearSessionCookie(res, isSecure);
+        clearDevCookie(res, isSecure);
         json(200, { ok: true });
         return;
       }
@@ -199,7 +208,26 @@ export function createRequestHandler(config, store, pipeline, getPort = () => co
 
       if (url.pathname === '/api/portal' && req.method === 'GET') {
         const activeUser = session || { divisions: ['all'] };
-        json(200, { portal: filterPortalForUser(config.portal, activeUser) });
+        let gkp = null;
+        try { gkp = await store.getCurrent(); } catch { gkp = null; }
+        const summary = {};
+        if (gkp?.partners?.length) {
+          const rate = gkp.totals?.milling_rate?.value;
+          summary['gkp-monitor'] = rate !== null && rate !== undefined
+            ? `${gkp.partners.length} mitra · ${Number(rate).toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}% olah`
+            : `${gkp.partners.length} mitra tersinkron`;
+        }
+        if (rebagCache.data?.records?.length) {
+          summary['rebag-monitor'] = `${rebagCache.data.records.length.toLocaleString('id-ID')} proses rebag`;
+        }
+        if (reprosesCache.data?.totals?.moCount) {
+          summary['ops-reproses'] = `${reprosesCache.data.totals.moCount.toLocaleString('id-ID')} MO tercatat`;
+        }
+        json(200, {
+          portal: filterPortalForUser(config.portal, activeUser),
+          summary,
+          isCloud: Boolean(config.isCloud)
+        });
         return;
       }
 
@@ -259,7 +287,100 @@ export function createRequestHandler(config, store, pipeline, getPort = () => co
         return;
       }
 
+      if (url.pathname === '/api/dev/unlock' && req.method === 'POST') {
+        const body = req.body && typeof req.body === 'object' ? req.body : await readJsonBody(req);
+        const pin = String(body.pin || '');
+        if (!safeEqual(pin, config.devAccessKey)) {
+          json(401, { error: 'PIN Developer tidak valid.' });
+          return;
+        }
+        setDevCookie(res, createDevToken(config.authSecret), isSecure);
+        json(200, { ok: true, isDeveloper: true });
+        return;
+      }
+
+      if (url.pathname === '/api/dev/audit' && req.method === 'GET') {
+        if (!isDeveloperSession(session, config, req)) {
+          json(403, { error: 'Akses ditolak. Halaman ini khusus Developer.' });
+          return;
+        }
+        const refresh = url.searchParams.get('refresh') === '1';
+        let gkpDataset = null;
+        let gkpStatus = null;
+        try { gkpDataset = await store.getCurrent(); } catch { gkpDataset = null; }
+        try { gkpStatus = await pipeline.statusAsync(); } catch { gkpStatus = null; }
+
+        let rebagAudit = { status: 'unavailable', error: null, data: rebagCache.data };
+        try {
+          const rData = await getRebagData(refresh);
+          rebagAudit = {
+            status: 'ok',
+            error: null,
+            updatedAt: rData?.updatedAt || new Date().toISOString(),
+            sourceSheetId: config.rebagSheetId,
+            masterSheetId: config.masterSheetId,
+            totalRecords: rData?.records?.length || 0,
+            banpangCount: (rData?.records || []).filter(r => r.jenis === 'BANPANG').length,
+            sphpCount: (rData?.records || []).filter(r => r.jenis === 'SPHP').length,
+            unmappedCount: (rData?.records || []).filter(r => !r.category || r.category === 'Lainnya').length,
+            missingDateCount: (rData?.records || []).filter(r => !r.tanggal).length,
+            profileCount: rData?.profileCount || 0
+          };
+        } catch (e) {
+          rebagAudit = { status: 'error', error: e.message };
+        }
+
+        let reprosesAudit = { status: 'unavailable', error: null };
+        try {
+          const rpData = await loadReproses(refresh);
+          reprosesAudit = {
+            status: 'ok',
+            error: null,
+            updatedAt: rpData?.updatedAt || new Date().toISOString(),
+            sourceMode: rpData?.sourceMode || '-',
+            sourceLabel: rpData?.sourceLabel || '-',
+            totals: rpData?.totals || {},
+            issueCount: rpData?.issues?.length || 0,
+            issues: (rpData?.issues || []).slice(0, 30)
+          };
+        } catch (e) {
+          reprosesAudit = { status: 'error', error: e.message };
+        }
+
+        json(200, {
+          ok: true,
+          isCloud: Boolean(config.isCloud),
+          mode: config.mode,
+          divisions: {
+            operasi: {
+              name: 'Divisi Operasi',
+              processes: {
+                gkp: {
+                  status: gkpDataset ? 'ok' : 'empty',
+                  dataset: gkpDataset,
+                  runtime: gkpStatus,
+                  connection: {
+                    credentialExists: fs.existsSync(config.credentialPath),
+                    wettyIdConfigured: Boolean(config.ids.wetty),
+                    makloonIdConfigured: Boolean(config.ids.makloon),
+                    detailChecks: config.detailChecks,
+                    isCloud: config.isCloud
+                  }
+                },
+                rebag: rebagAudit,
+                reproses: reprosesAudit
+              }
+            }
+          }
+        });
+        return;
+      }
+
       if (url.pathname === '/api/check-sheets' && req.method === 'POST') {
+        if (!isDeveloperSession(session, config, req)) {
+          json(403, { error: 'Akses ditolak. Uji koneksi hanya untuk Developer.' });
+          return;
+        }
         if (checking || pipeline.busy) {
           json(409, { error: 'Proses pembacaan lain sedang berjalan.' });
           return;

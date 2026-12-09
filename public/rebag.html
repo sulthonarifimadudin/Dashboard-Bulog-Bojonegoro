@@ -10,6 +10,7 @@
   <link rel="shortcut icon" type="image/x-icon" href="/favicon.ico?v=bulog">
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/v2.css">
+  <script>if(localStorage.getItem('bulog-theme')==='dark')document.documentElement.setAttribute('data-theme','dark');</script>
   <style>
     .rebag-kpi-grid {
       grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -279,6 +280,8 @@
     @media (max-width: 640px) {
       .rebag-kpi-grid, .rebag-kpi-3, .rebag-mini-cards { grid-template-columns: 1fr; }
       .rebag-period-bar-row { grid-template-columns: 95px minmax(0, 1fr) 85px; gap: 8px; }
+      .rebag-modal { width: 96vw; max-height: 90vh; border-radius: 14px; }
+      .rebag-modal-head, .rebag-modal-chips { padding: 12px 14px; }
     }
   </style>
 </head>

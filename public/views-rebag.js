@@ -137,11 +137,11 @@ function renderFilterBar(state, years, filteredMonths, filteredCount, totalCount
           </div>
           ${showDateRange ? `<div class="filter-group">
             <label for="rebag-date-from">${icon('clock')} Dari Tgl:</label>
-            <input id="rebag-date-from" type="date" value="${h(state.rebagDateFrom || '')}" aria-label="Filter dari tanggal" style="min-height:33px;padding:4px 8px;border:1px solid #d4e2f2;border-radius:7px;font-size:10px;color:#1c4d87;background:#fff">
+            <input id="rebag-date-from" class="rebag-date-input" type="date" value="${h(state.rebagDateFrom || '')}" aria-label="Filter dari tanggal">
           </div>
           <div class="filter-group">
             <label for="rebag-date-to">s/d Tgl:</label>
-            <input id="rebag-date-to" type="date" value="${h(state.rebagDateTo || '')}" aria-label="Filter sampai tanggal" style="min-height:33px;padding:4px 8px;border:1px solid #d4e2f2;border-radius:7px;font-size:10px;color:#1c4d87;background:#fff">
+            <input id="rebag-date-to" class="rebag-date-input" type="date" value="${h(state.rebagDateTo || '')}" aria-label="Filter sampai tanggal">
           </div>` : ''}
         </div>
         ${!showSearch ? `<div style="display:flex;align-items:center;gap:10px">
@@ -268,7 +268,7 @@ function renderOverviewTab(filtered, unit) {
         </div>
         <div class="rebag-top-list">
           ${topLocations.length ? topLocations.map((loc, idx) => `
-            <div class="rebag-top-row">
+            <div class="rebag-top-row rebag-clickable-row" style="padding:5px 7px;border-radius:8px" data-action="rebag-detail" data-kind="location" data-key="${h(loc.category + '::' + loc.name)}" data-label="${h(loc.name)}" data-category="${h(loc.category)}" title="Klik untuk melihat rincian ${h(loc.name)}">
               <div class="rebag-top-meta">
                 <div class="rebag-top-name">
                   <span class="rebag-rank-badge">${idx + 1}</span>
@@ -375,7 +375,7 @@ function renderSingleTypeTab(filtered, unit, jenis) {
             }).join('') || `<tr><td colspan="6">${empty('Tidak ada data', `Tidak ada proses rebag ${jenis} pada filter yang dipilih.`, 'box')}</td></tr>`}
           </tbody>
           ${rows.length ? `<tfoot>
-            <tr style="background:#f3f7fd;font-weight:650">
+            <tr class="rebag-total-row">
               <td colspan="2"><b>TOTAL ${jenis}</b></td>
               <td class="numeric"><b>${totCount}</b></td>
               <td class="numeric"><b>${number(totKuantum, unit)} ${h(unit)}</b></td>
@@ -421,12 +421,12 @@ function renderPeriodTab(filtered, state, unit) {
         const wBan = (p.banpangKuantum / maxPeriodKuantum) * 100;
         const wSphp = (p.sphpKuantum / maxPeriodKuantum) * 100;
         return `<div class="rebag-period-bar-row rebag-clickable-row" style="padding:4px 6px;border-radius:6px" data-action="rebag-detail" data-kind="${h(periodMode)}" data-key="${h(p.key)}" data-label="${h(p.label)}" title="Klik untuk rincian ${h(p.label)}">
-          <b style="color:#123966">${h(p.label)}</b>
+          <b class="rebag-period-label">${h(p.label)}</b>
           <div class="rebag-ratio-track" style="height:12px">
             <div class="rebag-seg-green" style="width:${wBan.toFixed(1)}%" title="BANPANG: ${number(p.banpangKuantum, unit)} ${unit}"></div>
             <div class="rebag-seg-amber" style="width:${wSphp.toFixed(1)}%" title="SPHP: ${number(p.sphpKuantum, unit)} ${unit}"></div>
           </div>
-          <span class="numeric" style="font-weight:650;color:#123966">${number(p.totalKuantum, unit)} ${h(unit)}</span>
+          <span class="numeric rebag-period-val">${number(p.totalKuantum, unit)} ${h(unit)}</span>
         </div>`;
       }).join('')}
     </div>` : ''}
@@ -454,7 +454,7 @@ function renderPeriodTab(filtered, state, unit) {
           </tr>`).join('') || `<tr><td colspan="6">${empty('Tidak ada data periode', 'Sesuaikan filter untuk melihat rekapitulasi.', 'clock')}</td></tr>`}
         </tbody>
         ${periodRows.length ? `<tfoot>
-          <tr style="background:#f3f7fd;font-weight:650">
+          <tr class="rebag-total-row">
             <td><b>TOTAL (${filtered.length} proses)</b></td>
             <td class="numeric"><b>${number(totBanpangKtm, unit)}</b></td>
             <td class="numeric"><b>${fmtSak(totBanpangSak)} sak</b></td>
@@ -469,7 +469,8 @@ function renderPeriodTab(filtered, state, unit) {
 }
 
 function renderTransactionsTab(filtered, state, unit) {
-  const pageSize = 15;
+  const rawSize = Number(state.rebagPageSize) || 15;
+  const pageSize = rawSize >= 999 ? Math.max(1, filtered.length) : rawSize;
   const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
   const page = Math.min(state.rebagPage || 1, totalPages);
   const pagedRecords = filtered.slice((page - 1) * pageSize, page * pageSize);
@@ -513,7 +514,16 @@ function renderTransactionsTab(filtered, state, unit) {
       </table>
     </div>
     <div class="table-bottom">
-      <span>${filtered.length ? `Menampilkan ${(page - 1) * pageSize + 1}–${Math.min(page * pageSize, filtered.length)} dari ${filtered.length} proses` : '0 proses'}</span>
+      <div class="table-bottom-left">
+        <span>${filtered.length ? `Menampilkan ${(page - 1) * pageSize + 1}–${Math.min(page * pageSize, filtered.length)} dari ${filtered.length} proses` : '0 proses'}</span>
+        <label class="table-size-wrap">Tampilkan:
+          <select id="rebag-page-size" aria-label="Jumlah proses per halaman">
+            <option value="15" ${rawSize === 15 ? 'selected' : ''}>15</option>
+            <option value="30" ${rawSize === 30 ? 'selected' : ''}>30</option>
+            <option value="999" ${rawSize >= 999 ? 'selected' : ''}>Semua</option>
+          </select>
+        </label>
+      </div>
       <div class="pagination">
         <button class="btn small" data-action="rebag-prev" ${page <= 1 ? 'disabled' : ''}>Sebelumnya</button>
         <span>${page} / ${totalPages}</span>

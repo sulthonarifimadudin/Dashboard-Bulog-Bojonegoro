@@ -1,18 +1,76 @@
 {
   "users": [
     {
-      "username": "admin",
+      "username": "admin_bulog",
       "name": "Administrator BULOG",
       "role": "Admin Portal",
-      "divisions": ["all"],
-      "passwordHash": "scrypt$7bb4d018459ef40ce5b5660b45576ffa$2cb07b77f3f3bd4acb16a58240823a51b15fb79c87677a83c340dd7a3403fe5bc26f2cc3f9e87c12ae71a7cb23b5dba705ee753fc698e89df77a3ea9b6e1c7db"
+      "divisions": [
+        "all"
+      ],
+      "passwordHash": "scrypt$111739a20979bb974eb8c98d79b8094d$b00b8bf1f82d2cc52970dbec1122e04d63b23d5c22bb77855d90906f63f1ef0745ac863a2f0558a1005146665f2c0925b0fa8a5746e5e36622e6545e6378fcda"
+    },
+    {
+      "username": "bulog",
+      "name": "User BULOG Bojonegoro",
+      "role": "User Portal",
+      "divisions": [
+        "all"
+      ],
+      "passwordHash": "scrypt$76a630d5701e1845fc0eb60d00999e08$61d7282ebd3e8b14ccd5fd9f2ef91ed8b510fef06baea647f8dd9ec6a23fea96a0d3b2de63c8abe5bb82c69e8a5730f50beeb91faa31a8a8c6f37176bd45f15b"
     },
     {
       "username": "operasi",
       "name": "Tim Divisi Operasi",
       "role": "Operator Divisi Operasi",
-      "divisions": ["operasi"],
-      "passwordHash": "scrypt$cfa531ae549b340adf149167247b6c81$b410453b22165977646cea21838dccfa6c3fca475db2f710592adba100ebbd09bb1a7031d7cee25e94f2d8d39421790f8cdf17317db2aac6d468853bff9665ee"
+      "divisions": [
+        "operasi"
+      ],
+      "passwordHash": "scrypt$8dc2f6e9d11427e7b0fa903c31f2c1ca$d778c421745c0ba65921d3f6ef171ddf725f61abd4441d2b2faf9c9990118184dc4a7f22e6d2d8aa926df33fa5d07756c5fce108ecef2b9e76ca3f0c4215f247"
+    },
+    {
+      "username": "pengadaan",
+      "name": "Tim Divisi Pengadaan",
+      "role": "Operator Divisi Pengadaan",
+      "divisions": [
+        "pengadaan"
+      ],
+      "passwordHash": "scrypt$493b8b391bd21049e18319a3fad60ba2$10ccf06a9b1a8d22c7222d18bb0fcff16ed7ac57f91022f11e4f8ca757d4a34927c96d9ae1a7218e7fd613c736e642a2437800eeedc0c085d2d30a9988fdf36c"
+    },
+    {
+      "username": "ppp",
+      "name": "Tim Divisi PPP",
+      "role": "Operator Divisi PPP",
+      "divisions": [
+        "ppp"
+      ],
+      "passwordHash": "scrypt$4533670aed24e8199633a13f46cdd69a$fcaf6851e685560df8c63aa16411d5a6fb9a5272059c7b755ff6e584d09b7f5c2421a6776e148c1c71112d44df6af6dda756babd19aa76e87b9c5aa4f4be3b24"
+    },
+    {
+      "username": "ppu",
+      "name": "Tim Divisi PPU",
+      "role": "Operator Divisi PPU",
+      "divisions": [
+        "ppu"
+      ],
+      "passwordHash": "scrypt$a51afe5c4bfa6e7e813e1b92f0e3ce4a$5fedf7f46dc9f581eadaf4402e4a4e40ca181f3fa8eb0d5e2426f441c437b780462e97b4ba88d0657fae70a4dd5837a5e00b78fbcc47ca53854cb9f1a92482a7"
+    },
+    {
+      "username": "akuntansi",
+      "name": "Tim Divisi Akuntansi",
+      "role": "Operator Divisi Akuntansi",
+      "divisions": [
+        "akuntansi"
+      ],
+      "passwordHash": "scrypt$758ee316f2b47436dd794a794a4937f6$72d2c288b8d6ea5152f3d43c467426d1c34c28243d6aa8ff9c6f0b161b72a77a618570f9b59a3a819aa003fa520a92391d74bb1bcfec3cbc2bcadea7eb481692"
+    },
+    {
+      "username": "minku",
+      "name": "Tim Divisi Minku",
+      "role": "Operator Divisi Minku",
+      "divisions": [
+        "minku"
+      ],
+      "passwordHash": "scrypt$d060f01dbdf3c784055915dfd196ecae$354bbb31b87d20d319e7f052c9633cca561944b4d03c1312b0a66d8bf177ca5a72bd8ac4b90b793c77214f9ee5a1dbf2300bbb08f9424845f93e6b9cad71ccd2"
     }
   ]
 }

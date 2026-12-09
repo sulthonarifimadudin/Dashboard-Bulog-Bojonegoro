@@ -49,6 +49,7 @@ export function loadConfig(overrides = {}) {
     authRequired: env.AUTH_REQUIRED === 'true',
     autoSyncSeconds: Math.max(5, Number(env.AUTO_SYNC_SECONDS || 10)),
     authSecret: env.AUTH_SECRET || 'bulog-gkp-portal-local-secret-2026',
+    devAccessKey: env.DEV_ACCESS_KEY || env.DEV_PIN || 'bulog-dev-2026',
     cronSecret: env.CRON_SECRET || '',
     syncSecret: env.SYNC_SECRET || env.CRON_SECRET || '',
     supabaseUrl: env.SUPABASE_URL || '',

@@ -1,4 +1,4 @@
-import { h, icon, date } from './lib.js';
+import { h, icon, date, applyTheme, toggleTheme, themeToggleButton } from './lib.js';
 import { rebagDashboardView } from './views-rebag.js';
 import { loginView } from './portal.js';
 
@@ -19,6 +19,7 @@ const state = {
   rebagSearch: '',
   rebagPeriodView: 'month',
   rebagPage: 1,
+  rebagPageSize: Number(localStorage.getItem('rebag-page-size')) || 15,
   rebagDetail: null
 };
 
@@ -55,11 +56,6 @@ function layout(content, title) {
         ${navTab('periode', 'Rekap Bulanan & Tahunan', 'chart')}
         ${navTab('transaksi', 'Data Proses Rebag', 'file', sum.processCount || '')}
       </nav>
-      <div class="sidebar-guide">
-        <span class="sidebar-guide-icon">${icon('link')}</span>
-        <strong>Live Google Sheets</strong>
-        <p>Tarik langsung dari REKAP REBAGGING 2026 &amp; klasifikasi Gudang/Mitra via RAW_MAKLOON_PROFIL.</p>
-      </div>
       <div class="sidebar-bottom">
         <span class="status-light"></span>
         <div><strong>${authState.isCloud ? 'Lingkungan Cloud' : 'Lingkungan Lokal'}</strong><small>Modul Rebagging Mandiri</small></div>
@@ -76,6 +72,7 @@ function layout(content, title) {
           <b>${h(title)}</b>
         </div>
         <div class="topbar-right">
+          ${themeToggleButton('theme-toggle-btn dash-theme-btn')}
           <button class="btn small print-top-btn" data-action="print">${icon('printer')}Cetak / PDF</button>
           <span class="local-badge">${icon('terminal')} ${authState.isCloud ? 'CLOUD' : 'LOCAL'}</span>
           <span class="year-badge">2026</span>
@@ -235,6 +232,7 @@ app.addEventListener('click', async event => {
   const button = event.target.closest('[data-action]');
   if (!button) return;
   const name = button.dataset.action;
+  if (name === 'toggle-theme') { toggleTheme(); render(); return; }
   if (name === 'logout') { await logout(); return; }
   if (name === 'print') { window.print(); return; }
   if (name === 'menu') { document.body.classList.toggle('menu-open'); return; }
@@ -302,6 +300,7 @@ app.addEventListener('change', event => {
   else if (id === 'rebag-date-to') { state.rebagDateTo = value; state.rebagPage = 1; }
   else if (id === 'rebag-type') { state.rebagType = value; state.rebagPage = 1; }
   else if (id === 'rebag-category') { state.rebagCategory = value; state.rebagPage = 1; }
+  else if (id === 'rebag-page-size') { state.rebagPageSize = Number(value) || 15; localStorage.setItem('rebag-page-size', String(state.rebagPageSize)); state.rebagPage = 1; }
   else return;
   state.rebagDetail = null;
   render();
@@ -314,6 +313,7 @@ document.addEventListener('keydown', event => {
   }
 });
 
+applyTheme();
 await checkAuth();
 if (authState.authenticated) await loadRebag();
 render();

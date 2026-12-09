@@ -35,6 +35,8 @@ const paths={
  leaf:'M20 3c-8 0-16 3-16 10a7 7 0 0 0 7 7c7 0 9-9 9-17Z M4 21l11-12',
  settings:'M12 8a4 4 0 1 1 0 8 4 4 0 0 1 0-8 M3 12h2 M19 12h2 M12 3v2 M12 19v2 M5.6 5.6 7 7 M17 17l1.4 1.4 M5.6 18.4 7 17 M17 7l1.4-1.4',
  printer:'M6 9V2h12v7 M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2 M6 14h12v8H6z',
+ sun:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z M12 2v2 M12 20v2 M4.93 4.93l1.41 1.41 M17.66 17.66l1.41 1.41 M2 12h2 M20 12h2 M4.93 19.07l1.41-1.41 M17.66 6.34l1.41-1.41',
+ moon:'M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z',
 };
 export function icon(name, cls=''){return `<svg class="icon ${h(cls)}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[name]||paths.info}"/></svg>`;}
 export function number(value,unit='kg',max=2){if(value===null||value===undefined)return '—';const n=Number(value)/(unit==='ton'?1000:1);return Number.isFinite(n)?new Intl.NumberFormat('id-ID',{maximumFractionDigits:max}).format(n):'—';}
@@ -44,3 +46,22 @@ export function badge(text,tone='muted'){return `<span class="badge ${tone}">${h
 export function empty(title,description,iconName='database'){return `<div class="empty">${icon(iconName)}<strong>${h(title)}</strong><p>${h(description)}</p></div>`;}
 export function metricState(m){return m?.state==='valid'?'Nilai terbaca':m?.state==='error'?'Error sumber':m?.state==='missing'?'Sel kosong':'Belum dipetakan';}
 export function sourceRef(s){return `${s.book.toUpperCase()} · ${s.sheet}!${s.cell}`;}
+export function getTheme(){return localStorage.getItem('bulog-theme')==='dark'?'dark':'light';}
+export function applyTheme(theme=getTheme()){
+  const dark=theme==='dark';
+  document.documentElement.setAttribute('data-theme',dark?'dark':'light');
+  const meta=document.querySelector('meta[name="theme-color"]');
+  if(meta)meta.setAttribute('content',dark?'#0b1628':'#184e8e');
+  return dark?'dark':'light';
+}
+export function toggleTheme(){
+  const next=getTheme()==='dark'?'light':'dark';
+  localStorage.setItem('bulog-theme',next);
+  return applyTheme(next);
+}
+export function themeToggleButton(cls='theme-toggle-btn'){
+  const dark=getTheme()==='dark';
+  const label=dark?'Mode Terang':'Mode Gelap';
+  const title=dark?'Ganti ke Light Mode':'Ganti ke Dark Mode';
+  return `<button type="button" class="${h(cls)}" data-action="toggle-theme" aria-pressed="${dark}" aria-label="${h(title)}" title="${h(title)}">${icon(dark?'sun':'moon')}<span>${label}</span></button>`;
+}

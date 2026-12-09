@@ -1,15 +1,17 @@
-import { h, icon, number, date, timeAgo, badge, empty, metricState, sourceRef } from './lib.js';
+import { h, icon, number, date, timeAgo, badge, empty, metricState, sourceRef, applyTheme, toggleTheme, themeToggleButton } from './lib.js';
 import { disposeMaps, mountMaps, focusLocation } from './map.js';
 import { profileSummary, profilePanel, mapOverview, warehouseOverview, warehouseDetails, inventoryTable, inventoryNotice, inventorySourceHtml } from './views-v2.js';
 import { wilayahInfographic } from './views-wilayah.js';
 import { reprosesPage } from './views-reproses.js';
 import { loginView, portalHomeView } from './portal.js';
+import { devUnlockView, devAuditView } from './views-dev.js';
 let payload = null, fetchError = '', selectedTab = 'profile', pendingSync = false, sheetCheck = '', isChecking = false, toastTimer;
 let reprosesData = null, reprosesSyncing = false, reprosesError = '', reprosesIsCloud = false;
 const reproState = { tab: 'overview', search: '', sdi: 'all', mitra: 'all', gudang: 'all', tipe: 'all', status: 'all', page: 1 };
-let authState = { checked: false, authenticated: false, user: null, showHint: false, loginUser: '', loginError: '', loginBusy: false };
-let portalData = null, portalSearch = '', portalDivision = 'all';
-const state = { unit: localStorage.getItem('gkp-unit') || 'kg', search: '', status: 'all', regionFilter: 'all', scaleFilter: 'all', efficiencyFilter: 'all', progressFilter: 'all', sort: 'name', direction: 1, page: 1, pageSize: 10, chartMetric: 'rendemen_hgl', chartLimit: 8, issueFilter: 'all', issuePage: 1, mapGroup: 'all', mapSearch: '', warehouseSearch: '', warehouseFilter: 'all', inventorySearch: '', inventoryCommodity: 'all', inventoryIncludeEmpty: false, wilayahSelected: 'all', wilayahShowWarehouses: true, wilayahSearch: '', presentationMode: false };
+let authState = { checked: false, authenticated: false, isDeveloper: false, devPinError: '', devPinBusy: false, user: null, showHint: false, loginUser: localStorage.getItem('bulog-last-user') || '', loginError: '', loginBusy: false };
+let portalData = null, portalSummary = {}, portalIsCloud = false, portalLoading = false, portalError = '', portalSearch = '', portalDivision = 'all', portalStatus = 'all', portalShowPlanned = localStorage.getItem('portal-show-planned') !== '0';
+let devAuditData = null, devAuditLoading = false, devAuditError = '';
+const state = { unit: localStorage.getItem('gkp-unit') || 'kg', search: '', status: 'all', regionFilter: 'all', scaleFilter: 'all', efficiencyFilter: 'all', progressFilter: 'all', sort: 'name', direction: 1, page: 1, pageSize: Number(localStorage.getItem('gkp-page-size')) || 10, showCapacity: localStorage.getItem('gkp-show-capacity') !== '0', chartMetric: 'rendemen_hgl', chartLimit: 8, issueFilter: 'all', issuePage: 1, devGkpTab: 'quality', devProcFilter: 'all', mapGroup: 'all', mapSearch: '', warehouseSearch: '', warehouseFilter: 'all', inventorySearch: '', inventoryCommodity: 'all', inventoryIncludeEmpty: false, wilayahSelected: 'all', wilayahShowWarehouses: true, wilayahSearch: '', presentationMode: false };
 const app = document.getElementById('app');
 const route = () => location.hash.replace(/^#\/?/, '') || 'home';
 const d = () => { const x = payload?.dataset; return x ? { profiles: [], locations: [], warehouses: [], inventory: [], inventoryChecks: [], inventoryTotals: {}, locationCoverage: { total: 0, ready: 0, monitoringReady: 0, warehouseReady: 0, missing: 0 }, ...x } : null; };
@@ -23,7 +25,7 @@ function navItem(page, label, ico, count = '') { const current = route().split('
 function layout(content, title) {
   const data = d(), r = runtime();
   const initials = (authState.user?.name || authState.user?.username || 'BM').split(/\s+/).slice(0, 2).map(s => s[0]?.toUpperCase() || '').join('') || 'BM';
-  return `<div class="layout"><aside class="sidebar"><a class="brand" href="#/home" aria-label="Menu Utama BULOG"><div class="brand-box"><img src="/bulog-logo-outlined.png" alt="BULOG · mengantarkan kebaikan" class="bulog-logo-img"></div></a><div class="workspace"><span class="workspace-mark">B</span><div><b>Dashboard Pengolahan GKP</b><small>Divisi Operasi · 2026</small></div><span class="workspace-dot"></span></div><div class="nav-caption">PORTAL &amp; MONITORING</div><nav>${navItem('home', 'Menu Utama (Portal)', 'back')}${navItem('dashboard', 'Dashboard', 'grid')}${navItem('wilayah', 'Infografis Wilayah', 'chart', '4')}${navItem('mitra', 'Daftar mitra', 'users', '41')}${navItem('gudang', 'Gudang & persediaan', 'warehouse')}${navItem('peta', 'Peta lokasi', 'map')}${navItem('quality', 'Kualitas data', 'shield', data?.unresolved?.length || '')}${navItem('sources', 'Sumber & koneksi', 'database')}</nav><div class="sidebar-guide"><span class="sidebar-guide-icon">${icon('link')}</span><strong>Dari spreadsheet ke insight.</strong><p>Staf tetap bekerja di spreadsheet. Dashboard membaca, tanpa mengubah sumber.</p><a href="#/sources">Lihat koneksi ${icon('arrow')}</a></div><div class="sidebar-bottom"><span class="status-light"></span><div><strong>Lingkungan lokal</strong><small>Data tersimpan di laptop</small></div><span class="version">v2.1</span></div></aside><button class="drawer-overlay" data-action="menu" aria-label="Tutup navigasi"></button><div class="main-shell"><header class="topbar"><div class="breadcrumb">${action('menu', 'Menu', 'menu', 'icon-btn mobile-menu')}<a href="#/home" class="btn small ghost">Portal</a>${icon('chevron')}<b>${h(title)}</b></div><div class="topbar-right">${action('print', 'Cetak / PDF', 'printer', 'btn small print-top-btn')}<span class="local-badge">${icon('terminal')} ${payload?.connection?.isCloud ? 'CLOUD' : 'LOCAL'}</span><span class="year-badge">2026</span><span class="avatar" title="${h(authState.user?.name || 'Pengguna')}">${h(initials)}</span>${action('logout', 'Keluar', 'x', 'btn small ghost')}</div></header><main id="main-content"><div class="print-header-report"><div class="print-header-left"><img src="/bulog-logo-cropped.png" alt="Logo BULOG" class="print-bulog-logo"><div><h2>PERUM BULOG · KANTOR CABANG BOJONEGORO</h2><h3>MONITORING REALISASI GILING &amp; EFISIENSI RENDEMEN GKP 2026</h3><p>Periode Data: 2026 · Cakupan: 41 Mitra Pengolahan Makloon · Dicetak: ${date(new Date().toISOString(), true)}</p></div></div><div class="print-header-right"><span>Sumber Data: WETTY &amp; MAKLOON</span><span>Mode: ${data?.mode === 'excel' ? 'Snapshot Excel' : 'Google Sheets Live'}</span></div></div>${fetchError ? `<div class="notice error">${icon('alert')}<div><strong>Koneksi lokal terputus</strong><p>${h(fetchError)} Data yang sudah tampil dipertahankan.</p></div>${action('refresh', 'Coba lagi', 'refresh', 'btn small')}</div>` : ''}${r.stale || data && data.mode !== r.requestedMode ? `<div class="notice error">${icon('alert')}<div><strong>Menampilkan snapshot sebelumnya</strong><p>${h(r.latest?.message || 'Mode sumber berubah tetapi belum berhasil disinkronkan.')} Data ini belum dianggap mutakhir.</p></div></div>` : ''}${content}<div class="print-signature-section"><div><p>Disiapkan oleh:</p><b>Staf Monitoring &amp; Rekonsiliasi GKP</b><div class="sig-line"></div><small>Tanggal: ___________________</small></div><div><p>Mengetahui / Menyetujui:</p><b>Pimpinan / Koordinator Pengadaan</b><div class="sig-line"></div><small>Tanggal: ___________________</small></div></div></main><footer class="footer"><span>GKP Monitor · 41 mitra · Read-only</span><span>Angka mengikuti sumber resmi. Dilengkapi analisis rendemen dan realisasi olah.</span></footer></div></div>`;
+  return `<div class="layout"><aside class="sidebar"><a class="brand" href="#/home" aria-label="Menu Utama BULOG"><div class="brand-box"><img src="/bulog-logo-outlined.png" alt="BULOG · mengantarkan kebaikan" class="bulog-logo-img"></div></a><div class="workspace"><span class="workspace-mark">B</span><div><b>Dashboard Pengolahan GKP</b><small>Divisi Operasi · 2026</small></div><span class="workspace-dot"></span></div><div class="nav-caption">PORTAL &amp; MONITORING</div><nav>${navItem('home', 'Menu Utama (Portal)', 'back')}${navItem('dashboard', 'Dashboard', 'grid')}${navItem('wilayah', 'Infografis Wilayah', 'chart', '4')}${navItem('mitra', 'Daftar mitra', 'users', '41')}${navItem('gudang', 'Gudang & persediaan', 'warehouse')}${navItem('peta', 'Peta lokasi', 'map')}</nav><div class="sidebar-bottom"><span class="status-light"></span><div><strong>Lingkungan lokal</strong><small>Data tersimpan di laptop</small></div><span class="version">v2.1</span></div></aside><button class="drawer-overlay" data-action="menu" aria-label="Tutup navigasi"></button><div class="main-shell"><header class="topbar"><div class="breadcrumb">${action('menu', 'Menu', 'menu', 'icon-btn mobile-menu')}<a href="#/home" class="btn small ghost">Portal</a>${icon('chevron')}<b>${h(title)}</b></div><div class="topbar-right">${themeToggleButton('theme-toggle-btn dash-theme-btn')}${action('print', 'Cetak / PDF', 'printer', 'btn small print-top-btn')}<span class="local-badge">${icon('terminal')} ${payload?.connection?.isCloud ? 'CLOUD' : 'LOCAL'}</span><span class="year-badge">2026</span><span class="avatar" title="${h(authState.user?.name || 'Pengguna')}">${h(initials)}</span>${action('logout', 'Keluar', 'x', 'btn small ghost')}</div></header><main id="main-content"><div class="print-header-report"><div class="print-header-left"><img src="/bulog-logo-cropped.png" alt="Logo BULOG" class="print-bulog-logo"><div><h2>PERUM BULOG · KANTOR CABANG BOJONEGORO</h2><h3>MONITORING REALISASI GILING &amp; EFISIENSI RENDEMEN GKP 2026</h3><p>Periode Data: 2026 · Cakupan: 41 Mitra Pengolahan Makloon · Dicetak: ${date(new Date().toISOString(), true)}</p></div></div><div class="print-header-right"><span>Sumber Data: WETTY &amp; MAKLOON</span><span>Mode: ${data?.mode === 'excel' ? 'Snapshot Excel' : 'Google Sheets Live'}</span></div></div>${fetchError ? `<div class="notice error">${icon('alert')}<div><strong>Koneksi lokal terputus</strong><p>${h(fetchError)} Data yang sudah tampil dipertahankan.</p></div>${action('refresh', 'Coba lagi', 'refresh', 'btn small')}</div>` : ''}${r.stale || data && data.mode !== r.requestedMode ? `<div class="notice error">${icon('alert')}<div><strong>Menampilkan snapshot sebelumnya</strong><p>${h(r.latest?.message || 'Mode sumber berubah tetapi belum berhasil disinkronkan.')} Data ini belum dianggap mutakhir.</p></div></div>` : ''}${content}<div class="print-signature-section"><div><p>Disiapkan oleh:</p><b>Staf Monitoring &amp; Rekonsiliasi GKP</b><div class="sig-line"></div><small>Tanggal: ___________________</small></div><div><p>Mengetahui / Menyetujui:</p><b>Pimpinan / Koordinator Pengadaan</b><div class="sig-line"></div><small>Tanggal: ___________________</small></div></div></main><footer class="footer"><span>GKP Monitor · 41 mitra · Read-only</span><span>Angka mengikuti sumber resmi. Dilengkapi analisis rendemen dan realisasi olah.</span></footer></div></div>`;
 }
 function header(eyebrow, title, subtitle, buttons = '') { return `<section class="page-heading"><div><div class="eyebrow">${h(eyebrow)}</div><h1>${h(title)}</h1><p>${h(subtitle)}</p></div><div class="heading-actions">${buttons}</div></section>`; }
 function syncButton() { return `<button class="btn primary" data-action="sync" ${runtime().busy || pendingSync ? 'disabled' : ''}>${icon('refresh', runtime().busy || pendingSync ? 'spinning' : '')}${runtime().busy || pendingSync ? 'Sinkronisasi…' : 'Sinkronkan'}</button>`; }
@@ -44,7 +46,10 @@ function kpi(key, ico = 'box', tone = 'green', partner = null) {
   } else if (!partner && m?.validCount < 41) {
     sub += ` · parsial ${m.validCount}/41`;
   }
-  return `<article class="kpi ${!available ? 'unavailable' : ''}"><div class="kpi-top"><span class="metric-icon ${tone}">${icon(ico)}</span>${sourceButton(key, partner?.id)}</div><div class="kpi-label">${h(def?.label || key)}</div><div class="kpi-value" title="${available ? (isRate ? m.value + '%' : h(m.value) + ' kg') : 'Belum ada nilai yang dapat ditampilkan'}">${displayVal}${displayUnit ? `<span>${displayUnit}</span>` : ''}</div><div class="kpi-footer">${available ? `<span class="mini-dot ${tone}"></span><span>${h(sub)}</span>` : `${icon('info')}<span>${m?.state === 'error' ? 'Error sumber' : m?.state === 'missing' ? 'Sel kosong' : 'Sumber belum terkonfirmasi'}</span>`}</div></article>`;
+  const footerAction = !partner && key === 'milling_rate' && an?.unmilledGkp > 0
+    ? `<button type="button" class="kpi-drill-btn" data-action="filter-pending-milling" title="Tampilkan mitra dengan sisa gabah belum olah">Lihat mitra →</button>`
+    : '';
+  return `<article class="kpi ${!available ? 'unavailable' : ''}"><div class="kpi-top"><span class="metric-icon ${tone}">${icon(ico)}</span>${sourceButton(key, partner?.id)}</div><div class="kpi-label">${h(def?.label || key)}</div><div class="kpi-value" title="${available ? (isRate ? m.value + '%' : h(m.value) + ' kg') : 'Belum ada nilai yang dapat ditampilkan'}">${displayVal}${displayUnit ? `<span>${displayUnit}</span>` : ''}</div><div class="kpi-footer">${available ? `<span class="mini-dot ${tone}"></span><span>${h(sub)}</span>${footerAction}` : `${icon('info')}<span>${m?.state === 'error' ? 'Error sumber' : m?.state === 'missing' ? 'Sel kosong' : 'Sumber belum terkonfirmasi'}</span>`}</div></article>`;
 }
 function capacitySummaryPanel() {
   const an = d().analytics?.capacitySummary || {
@@ -59,11 +64,14 @@ function capacitySummaryPanel() {
     <div class="panel-heading">
       <div>
         <h2>Kapasitas Mesin & Fasilitas Pengolahan 41 Mitra</h2>
-        <p>Total agregat kapasitas pengeringan (Drying), penggilingan, dan rincian mesin pengolahan</p>
+        <p>${state.showCapacity ? 'Total agregat kapasitas pengeringan (Drying), penggilingan, dan rincian mesin pengolahan' : `Ringkas: Drying ${h(an.drying.label)} · Giling ${h(an.milling.label)}`}</p>
       </div>
-      ${badge('41 Mitra Makloon', 'blue')}
+      <div class="panel-heading-badges">
+        ${badge('41 Mitra Makloon', 'blue')}
+        <button type="button" class="btn small ghost" data-action="toggle-capacity" aria-expanded="${state.showCapacity ? 'true' : 'false'}">${state.showCapacity ? 'Sembunyikan' : 'Tampilkan'}</button>
+      </div>
     </div>
-    <div class="capacity-stat-cards">
+    ${state.showCapacity ? `<div class="capacity-stat-cards">
       <div class="cap-card cap-main-dry">
         <div class="cap-card-icon">${icon('drying')}</div>
         <div class="cap-card-content">
@@ -97,7 +105,7 @@ function capacitySummaryPanel() {
         <strong>${h(an.polisher.label)}</strong>
         <small>40 unit aktif</small>
       </div>
-    </div>
+    </div>` : ''}
   </section>`;
 }
 
@@ -123,7 +131,7 @@ function chart() {
 }
 function sourceHealth() {
   const good = d().checks.filter(c => c.match).length, core = d().coverage;
-  return `<aside class="panel health-panel"><div class="panel-heading"><div><h2>Kondisi sumber</h2><p>Bedakan waktu baca dan waktu data</p></div>${icon('database')}</div><div class="health-score"><span class="health-circle">${icon('check')}</span><div><strong>${good}/${d().checks.length} total cocok</strong><small>Uji penjumlahan terhadap sel sumber</small></div></div><div class="source-time-list">${d().sourceDates.map((s, i) => `<div class="source-time"><span class="source-time-icon ${i ? 'ochre' : 'green'}">${icon(i ? 'leaf' : 'wheat')}</span><div><b>${i ? 'Hasil samping' : 'GKP & HGL fisik'}</b><strong>${h(date(s.date))}</strong><small>${h((s.label.match(/(?:PUKUL|Jam)\s*([0-9.:]+)/i) || [])[1] || 'Waktu tidak tercatat')} WIB · tanggal pada sumber</small></div></div>`).join('')}</div><div class="coverage-box"><div><b>Kelengkapan sumber KPI</b><span>${core.coreMetricsWithData}/${core.coreMetricsTotal}</span></div><div class="progress-track"><span style="width:${core.coreMetricsWithData / core.coreMetricsTotal * 100}%"></span></div><p>Angka terbaca, bukan pengesahan definisi bisnis.</p></div><a class="panel-bottom-link" href="#/quality">Lihat hasil pemeriksaan ${icon('arrow')}</a></aside>`;
+  return `<aside class="panel health-panel"><div class="panel-heading"><div><h2>Kondisi sumber</h2><p>Bedakan waktu baca dan waktu data</p></div>${icon('database')}</div><div class="health-score"><span class="health-circle">${icon('check')}</span><div><strong>${good}/${d().checks.length} total cocok</strong><small>Uji penjumlahan terhadap sel sumber</small></div></div><div class="source-time-list">${d().sourceDates.map((s, i) => `<div class="source-time"><span class="source-time-icon ${i ? 'ochre' : 'green'}">${icon(i ? 'leaf' : 'wheat')}</span><div><b>${i ? 'Hasil samping' : 'GKP & HGL fisik'}</b><strong>${h(date(s.date))}</strong><small>${h((s.label.match(/(?:PUKUL|Jam)\s*([0-9.:]+)/i) || [])[1] || 'Waktu tidak tercatat')} WIB · tanggal pada sumber</small></div></div>`).join('')}</div><div class="coverage-box"><div><b>Kelengkapan sumber KPI</b><span>${core.coreMetricsWithData}/${core.coreMetricsTotal}</span></div><div class="progress-track"><span style="width:${core.coreMetricsWithData / core.coreMetricsTotal * 100}%"></span></div><p>Angka terbaca, bukan pengesahan definisi bisnis.</p></div>${authState.isDeveloper ? `<a class="panel-bottom-link" href="#/dev-audit">Lihat konsol audit ${icon('arrow')}</a>` : ''}</aside>`;
 }
 function table(full = false) {
   const filtered = d().partners.filter(p => {
@@ -142,11 +150,16 @@ function table(full = false) {
     const av = a.metrics[state.sort]?.value, bv = b.metrics[state.sort]?.value;
     if (av === null && bv === null) return 0; if (av === null) return 1; if (bv === null) return -1; return (Number(av) - Number(bv)) * state.direction;
   });
-  const pages = Math.max(1, Math.ceil(filtered.length / state.pageSize)); state.page = Math.min(state.page, pages); const rows = filtered.slice((state.page - 1) * state.pageSize, state.page * state.pageSize);
+  const pageSize = state.pageSize >= 999 ? Math.max(1, filtered.length) : state.pageSize;
+  const pages = Math.max(1, Math.ceil(filtered.length / pageSize)); state.page = Math.min(state.page, pages); const rows = filtered.slice((state.page - 1) * pageSize, state.page * pageSize);
   const columns = [['name', 'Mitra'], ['gkp_procured', 'GKP pengadaan'], ['gkp_milled', 'GKP olah'], ['milling_rate', '% Olah'], ['hgl_in', 'HGL masuk'], ['rendemen_hgl', 'Rendemen HGL'], ['byproduct_in', 'Hasil samping'], ['rendemen_total', 'Total rendemen']];
   const isFilterActive = state.search || state.regionFilter !== 'all' || state.scaleFilter !== 'all' || state.efficiencyFilter !== 'all' || state.progressFilter !== 'all' || state.status !== 'all';
+  const allPartners = d().partners;
+  const optimalCount = allPartners.filter(p => p.analytics?.efficiencyLevel === 'optimal').length;
+  const lowCount = allPartners.filter(p => p.analytics?.efficiencyLevel === 'rendah').length;
+  const pendingCount = allPartners.filter(p => (p.analytics?.millingRate || 0) < 100).length;
 
-  return `<section class="panel table-panel">
+  return `<section id="gkp-mitra-table" class="panel table-panel">
   <div class="panel-heading table-title">
     <div>
       <h2>Rekap ${d().partners.length} mitra <span class="count-pill">${d().partners.length}</span></h2>
@@ -165,6 +178,12 @@ function table(full = false) {
       </label>
       <div class="results-tag"><b>${filtered.length}</b> dari ${d().partners.length} mitra</div>
       ${isFilterActive ? `<button class="btn ghost small reset-filters-btn" data-action="reset-filters">${icon('x')} Reset Filter</button>` : ''}
+    </div>
+    <div class="gkp-quick-chips" role="group" aria-label="Filter cepat mitra">
+      <button type="button" class="gkp-chip ${!isFilterActive ? 'active' : ''}" data-action="quick-mitra-chip" data-chip="all">Semua (${allPartners.length})</button>
+      <button type="button" class="gkp-chip tone-green ${state.efficiencyFilter === 'optimal' ? 'active' : ''}" data-action="quick-mitra-chip" data-chip="optimal">Optimal ≥52% (${optimalCount})</button>
+      <button type="button" class="gkp-chip tone-amber ${state.efficiencyFilter === 'rendah' ? 'active' : ''}" data-action="quick-mitra-chip" data-chip="rendah">Perlu Tinjau &lt;51% (${lowCount})</button>
+      <button type="button" class="gkp-chip tone-blue ${state.progressFilter === 'pending' ? 'active' : ''}" data-action="quick-mitra-chip" data-chip="pending">Ada Sisa Olah (${pendingCount})</button>
     </div>
     <div class="toolbar-filters-row">
       <div class="filter-group">
@@ -217,7 +236,7 @@ function table(full = false) {
     <table>
       <thead>
         <tr>
-          ${columns.map(([key, label]) => `<th class="${key === 'name' ? '' : 'numeric'}" scope="col"><button data-action="sort" data-key="${key}">${label}${state.sort === key ? `<span class="sort-arrow">${state.direction === 1 ? '↑' : '↓'}</span>` : icon('chevrons')}</button></th>`).join('')}
+          ${columns.map(([key, label]) => `<th class="${key === 'name' ? '' : 'numeric'} ${state.sort === key ? 'is-sorted' : ''}" scope="col"><button data-action="sort" data-key="${key}">${label}${state.sort === key ? `<span class="sort-arrow">${state.direction === 1 ? '↑' : '↓'}</span>` : icon('chevrons')}</button></th>`).join('')}
           <th scope="col">Status</th>
           <th scope="col"><span class="sr-only">Detail</span></th>
         </tr>
@@ -260,7 +279,16 @@ function table(full = false) {
     </table>
   </div>
   <div class="table-bottom">
-    <span>${filtered.length ? `Menampilkan ${(state.page - 1) * state.pageSize + 1}–${Math.min(state.page * state.pageSize, filtered.length)} dari ${filtered.length} mitra` : '0 mitra'}</span>
+    <div class="table-bottom-left">
+      <span>${filtered.length ? `Menampilkan ${(state.page - 1) * pageSize + 1}–${Math.min(state.page * pageSize, filtered.length)} dari ${filtered.length} mitra` : '0 mitra'}</span>
+      <label class="table-size-wrap">Tampilkan:
+        <select id="mitra-page-size" aria-label="Jumlah baris per halaman">
+          <option value="10" ${state.pageSize === 10 ? 'selected' : ''}>10</option>
+          <option value="25" ${state.pageSize === 25 ? 'selected' : ''}>25</option>
+          <option value="999" ${state.pageSize >= 999 ? 'selected' : ''}>Semua</option>
+        </select>
+      </label>
+    </div>
     <div class="pagination">
       ${action('prev', 'Sebelumnya', '', 'btn small', state.page <= 1 ? 'disabled' : '')}
       <span>${state.page} / ${pages}</span>
@@ -314,14 +342,30 @@ function render() {
   const page = route(), kind = page.split('/')[0];
   if (kind === 'home') {
     document.body.classList.remove('presentation-mode');
-    app.innerHTML = portalHomeView({ user: authState.user, portal: portalData, search: portalSearch, divisionFilter: portalDivision }, h);
+    app.innerHTML = portalHomeView({ user: authState.user, portal: portalData, summary: portalSummary, isCloud: portalIsCloud, isDeveloper: authState.isDeveloper, loading: portalLoading, error: portalError, search: portalSearch, divisionFilter: portalDivision, statusFilter: portalStatus, showPlanned: portalShowPlanned }, h);
     document.title = 'Menu Utama · Portal BULOG';
     if (activeId) { const el = document.getElementById(activeId); if (el) { el.focus({ preventScroll: true }); if (selection !== null && el.type === 'search') el.setSelectionRange(selection, selection); } }
     return;
   }
+  if (kind === 'quality' || kind === 'sources') {
+    location.hash = '#/dev-audit';
+    return;
+  }
+  if (kind === 'dev-audit') {
+    document.body.classList.remove('presentation-mode');
+    if (!authState.isDeveloper) {
+      app.innerHTML = devUnlockView({ error: authState.devPinError, busy: authState.devPinBusy, user: authState.user });
+      document.title = 'Verifikasi Developer · Portal BULOG';
+      if (activeId) document.getElementById(activeId)?.focus({ preventScroll: true });
+      return;
+    }
+    app.innerHTML = devAuditView({ auditData: devAuditData, loading: devAuditLoading, error: devAuditError, state, helpers: { syncButton, action, isChecking, sheetCheck } });
+    document.title = 'Konsol Developer · Portal BULOG';
+    return;
+  }
   if (kind === 'reproses') {
     document.body.classList.remove('presentation-mode');
-    const validSub = ['overview', 'sdi', 'mitra', 'mo', 'audit'];
+    const validSub = ['overview', 'sdi', 'mitra', 'mo'];
     const sub = page.split('/')[1];
     reproState.tab = validSub.includes(sub) ? sub : 'overview';
     app.innerHTML = reprosesPage(reprosesData, reproState, state.unit, {
@@ -352,8 +396,6 @@ function render() {
     else if (kind === 'gudang') { title = 'Gudang & persediaan'; content = header('MONITORING PERSEDIAAN', 'Gudang & asal barang', 'Dari mitra mana, komoditas apa, dan berapa sisa menurut rekap.', `${unitSwitcher()}${syncButton()}`) + syncStrip() + warehouseOverview(d(), state, state.unit); }
     else if (kind === 'peta') { title = 'Peta lokasi'; content = header('SEBARAN OPERASIONAL', 'Peta mitra & gudang', 'Semua lokasi dari sumber dalam satu peta. Klik titik untuk detail atau kontak.', syncButton()) + mapOverview(d(), state); }
     else if (kind === 'lokasi') { const p = d().profiles.find(p => p.id === page.split('/')[1]); title = 'Profil lokasi'; content = `<a class="back-link" href="#/peta">${icon('back')} Kembali ke peta</a>` + header('DIREKTORI LOKASI', p?.name || 'Lokasi tidak ditemukan', 'Profil tambahan tidak masuk hitungan KPI 41 mitra.') + profilePanel(p, 'extra:' + p?.id); }
-    else if (kind === 'quality') { content = quality(); title = 'Kualitas data'; }
-    else if (kind === 'sources') { content = sourcesPage(); title = 'Sumber & koneksi'; }
     else { content = overview(); title = 'Dashboard'; }
     app.innerHTML = layout(content, title); document.title = `${title} · GKP Monitor`;
   }
@@ -366,6 +408,7 @@ async function checkAuth() {
     const me = await res.json();
     authState.checked = true;
     authState.authenticated = Boolean(me.authenticated);
+    authState.isDeveloper = Boolean(me.isDeveloper);
     authState.user = me.user || null;
     authState.showHint = Boolean(me.showHint);
   } catch {
@@ -375,19 +418,63 @@ async function checkAuth() {
   }
 }
 async function loadPortal() {
+  portalLoading = true;
+  portalError = '';
+  if (authState.authenticated && !portalData && route().split('/')[0] === 'home') render();
   try {
     const res = await fetch('/api/portal', { cache: 'no-store' });
-    if (res.status === 401) { authState.authenticated = false; authState.user = null; render(); return; }
-    if (res.ok) { const data = await res.json(); portalData = data.portal; }
-  } catch { /* ignore */ }
+    if (res.status === 401) { authState.authenticated = false; authState.user = null; portalLoading = false; render(); return; }
+    if (!res.ok) throw Error('Gagal memuat daftar modul portal.');
+    const data = await res.json();
+    portalData = data.portal;
+    portalSummary = data.summary || {};
+    portalIsCloud = Boolean(data.isCloud);
+    portalError = '';
+  } catch (e) {
+    if (!portalData) portalError = e.message || 'Gagal memuat menu utama. Periksa koneksi Anda.';
+  } finally {
+    portalLoading = false;
+  }
+}
+async function loadDevAudit(refresh = false) {
+  if (!authState.authenticated || !authState.isDeveloper) return;
+  devAuditLoading = true;
+  devAuditError = '';
+  render();
+  try {
+    const res = await fetch(refresh ? '/api/dev/audit?refresh=1' : '/api/dev/audit', { cache: 'no-store' });
+    if (res.status === 401) { authState.authenticated = false; authState.user = null; devAuditLoading = false; render(); return; }
+    if (res.status === 403) { authState.isDeveloper = false; devAuditData = null; devAuditLoading = false; render(); return; }
+    const json = await res.json();
+    if (!res.ok) throw Error(json.error || 'Gagal memuat audit developer.');
+    devAuditData = json;
+    if (json.divisions?.operasi?.processes?.gkp?.dataset && !payload) {
+      payload = {
+        dataset: json.divisions.operasi.processes.gkp.dataset,
+        runtime: json.divisions.operasi.processes.gkp.runtime,
+        connection: json.divisions.operasi.processes.gkp.connection
+      };
+    }
+    devAuditError = '';
+  } catch (e) {
+    devAuditError = e.message || 'Gagal memuat konsol developer.';
+  } finally {
+    devAuditLoading = false;
+    render();
+  }
 }
 async function logout() {
   try { await post('/api/auth/logout'); } catch { /* ignore */ }
   authState.authenticated = false;
+  authState.isDeveloper = false;
+  authState.devPinError = '';
   authState.user = null;
   authState.loginError = '';
   payload = null;
+  devAuditData = null;
   portalData = null;
+  portalSummary = {};
+  portalError = '';
   reprosesData = null;
   reprosesError = '';
   location.hash = '#/home';
@@ -434,6 +521,31 @@ function toast(message) { const el = document.getElementById('toast'); el.textCo
 async function post(url) { const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-GKP-Request': 'local' }, body: '{}' }); const json = await res.json(); if (!res.ok) throw Error(json.error || 'Permintaan gagal.'); return json; }
 function showSource(key, id) { const def = d().metrics[key], p = id ? d().partners.find(p => p.id === id) : null, m = p?.metrics[key], isRate = ['milling_rate', 'rendemen_hgl', 'rendemen_total'].includes(key), unitLabel = isRate ? '%' : state.unit, rawUnit = isRate ? '%' : 'kg'; const dialog = document.getElementById('source-dialog'); const examples = p ? [p] : d().partners.slice(0, 4); const val = m ? m.value : d().totals[key].value; dialog.innerHTML = `<div class="dialog-heading"><div><div class="eyebrow">ASAL ANGKA</div><h2>${h(def.label)}</h2></div>${action('close-modal', 'Tutup', 'x', 'icon-btn')}</div><p>${h(p ? p.name : 'Contoh lokasi sumber per mitra. Total dashboard menjumlahkan mitra tanpa menambahkan sel TOTAL lagi.')}</p>${val !== null && val !== undefined ? `<div class="dialog-value">${isRate ? Number(val).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : qty(val)} <span>${unitLabel}</span></div>` : empty('Sumber belum terkonfirmasi', 'Angka ini tidak dihitung dari rendemen, selisih ERP, sisa stok, atau sisa pembayaran.', 'file')}<div class="source-detail-list">${examples.map(partner => { const q = partner.metrics[key]; return q.sources.length ? `<div><b>${h(partner.name)}</b>${q.sources.map(s => `<code>${h(sourceRef(s))}</code>`).join('')}<small>Nilai tepat tersimpan: ${h(q.value ?? 'tidak tersedia')} ${rawUnit}</small></div>` : ''; }).join('')}</div><div class="dialog-note">${icon('info')} Nilai hasil formula dibaca dari sumber. Rumus bisnis tidak dijalankan ulang.</div>`; dialog.showModal(); }
 app.addEventListener('submit', async event => {
+  if (event.target.id === 'devUnlockForm') {
+    event.preventDefault();
+    const pin = document.getElementById('devPinInput')?.value || '';
+    authState.devPinBusy = true;
+    authState.devPinError = '';
+    render();
+    try {
+      const res = await fetch('/api/dev/unlock', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-GKP-Request': 'local' },
+        body: JSON.stringify({ pin })
+      });
+      const json = await res.json();
+      if (!res.ok) throw Error(json.error || 'PIN Developer salah.');
+      authState.isDeveloper = true;
+      authState.devPinBusy = false;
+      authState.devPinError = '';
+      await loadDevAudit();
+    } catch (e) {
+      authState.devPinBusy = false;
+      authState.devPinError = e.message || 'Verifikasi gagal.';
+      render();
+    }
+    return;
+  }
   if (event.target.id !== 'loginForm') return;
   event.preventDefault();
   const username = document.getElementById('loginUser')?.value?.trim() || '';
@@ -451,7 +563,9 @@ app.addEventListener('submit', async event => {
     const json = await res.json();
     if (!res.ok) throw Error(json.error || 'Username atau kata sandi salah.');
     authState.authenticated = true;
+    authState.isDeveloper = Boolean(json.isDeveloper);
     authState.user = json.user;
+    if (username) localStorage.setItem('bulog-last-user', username);
     authState.loginBusy = false;
     authState.loginError = '';
     await loadPortal();
@@ -468,10 +582,31 @@ app.addEventListener('submit', async event => {
 });
 app.addEventListener('click', async event => {
   if (event.target.closest('#logoutBtn')) { await logout(); return; }
+  const statusBtn = event.target.closest('[data-portal-status]');
+  if (statusBtn) {
+    const next = statusBtn.dataset.portalStatus || 'all';
+    portalStatus = (portalStatus === next && next !== 'all') ? 'all' : next;
+    if (next === 'all') portalDivision = 'all';
+    render();
+    return;
+  }
+  const plannedBtn = event.target.closest('[data-planned-name]');
+  if (plannedBtn) { toast(`"${plannedBtn.dataset.plannedName}" sedang dalam tahap pengembangan.`); return; }
+  if (event.target.closest('[data-portal-toggle-planned]')) {
+    portalShowPlanned = !portalShowPlanned;
+    localStorage.setItem('portal-show-planned', portalShowPlanned ? '1' : '0');
+    render();
+    return;
+  }
   const divBtn = event.target.closest('[data-div-filter]');
-  if (divBtn) { portalDivision = divBtn.dataset.divFilter || 'all'; render(); return; }
+  if (divBtn) {
+    portalDivision = divBtn.dataset.divFilter || 'all';
+    if (portalDivision === 'all') portalStatus = 'all';
+    render();
+    return;
+  }
   if (event.target.closest('[data-portal-clear]')) { portalSearch = ''; render(); document.getElementById('portalSearch')?.focus(); return; }
-  if (event.target.closest('[data-portal-reset]')) { portalSearch = ''; portalDivision = 'all'; render(); return; }
+  if (event.target.closest('[data-portal-reset]')) { portalSearch = ''; portalDivision = 'all'; portalStatus = 'all'; render(); return; }
   const button = event.target.closest('[data-action]'); if (!button) return; const name = button.dataset.action;
   if (name === 'toggle-password') {
     const input = document.getElementById('loginPass');
@@ -485,10 +620,24 @@ app.addEventListener('click', async event => {
     input.focus();
     return;
   }
+  if (name === 'toggle-theme') { toggleTheme(); render(); return; }
+  if (name === 'dev-refresh') { await loadDevAudit(true); return; }
+  if (name === 'dev-gkp-tab') { state.devGkpTab = button.dataset.tab || 'quality'; render(); return; }
+  if (name === 'dev-proc-filter') { state.devProcFilter = button.dataset.proc || 'all'; render(); return; }
+  if (name === 'retry-portal') { await loadPortal(); render(); return; }
   if (name === 'logout') { await logout(); return; }
   if (name === 'print' || name === 'print-report') { window.print(); return; }
   if (name === 'toggle-presentation') { state.presentationMode = !state.presentationMode; render(); return; }
   if (name === 'select-wilayah') { const next = button.dataset.wilayah || 'all'; state.wilayahSelected = (state.wilayahSelected === next && next !== 'all' && button.tagName === 'ARTICLE') ? 'all' : next; render(); return; }
+  if (name === 'toggle-capacity') { state.showCapacity = !state.showCapacity; localStorage.setItem('gkp-show-capacity', state.showCapacity ? '1' : '0'); render(); return; }
+  if (name === 'filter-pending-milling') { state.progressFilter = 'pending'; state.page = 1; render(); document.getElementById('gkp-mitra-table')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+  if (name === 'quick-mitra-chip') {
+    const chip = button.dataset.chip || 'all';
+    if (chip === 'all') { state.search = ''; state.regionFilter = 'all'; state.scaleFilter = 'all'; state.efficiencyFilter = 'all'; state.progressFilter = 'all'; state.status = 'all'; }
+    else if (chip === 'optimal' || chip === 'rendah') { state.efficiencyFilter = state.efficiencyFilter === chip ? 'all' : chip; }
+    else if (chip === 'pending') { state.progressFilter = state.progressFilter === 'pending' ? 'all' : 'pending'; }
+    state.page = 1; render(); return;
+  }
   if (name === 'reset-filters') { state.search = ''; state.regionFilter = 'all'; state.scaleFilter = 'all'; state.efficiencyFilter = 'all'; state.progressFilter = 'all'; state.status = 'all'; state.page = 1; render(); return; }
   if (name === 'focus-location') { if (!focusLocation(button.dataset.locationId, button.dataset.mapKey || null)) toast('Lokasi belum dapat dipetakan.'); return; }
   if (name === 'copy-coordinates') { try { await navigator.clipboard.writeText(button.dataset.coordinates); toast('Koordinat disalin.'); } catch { toast(button.dataset.coordinates); } return; }
@@ -552,6 +701,7 @@ app.addEventListener('change', event => {
   if (id === 'repro-tipe') { reproState.tipe = value; reproState.page = 1; render(); return; }
   if (id === 'repro-status') { reproState.status = value; reproState.page = 1; render(); return; }
   if (id === 'mitra-region') { state.regionFilter = value; state.page = 1; }
+  else if (id === 'mitra-page-size') { state.pageSize = Number(value) || 10; localStorage.setItem('gkp-page-size', String(state.pageSize)); state.page = 1; }
   else if (id === 'mitra-scale') { state.scaleFilter = value; state.page = 1; }
   else if (id === 'mitra-efficiency') { state.efficiencyFilter = value; state.page = 1; }
   else if (id === 'mitra-progress') { state.progressFilter = value; state.page = 1; }
@@ -566,20 +716,50 @@ app.addEventListener('change', event => {
   else if (id === 'issue-filter') { state.issueFilter = value; state.issuePage = 1; }
   else if (id === 'partner-jump') { location.hash = '#/mitra/' + value; return; } else return; render();
 });
+document.addEventListener('keydown', event => {
+  if (authState.authenticated && event.ctrlKey && event.shiftKey && event.key.toLowerCase() === 'd') {
+    event.preventDefault();
+    location.hash = '#/dev-audit';
+    return;
+  }
+  if (!authState.authenticated || route().split('/')[0] !== 'home') return;
+  const tag = event.target?.tagName;
+  if (event.key === '/' && !event.ctrlKey && !event.metaKey && !event.altKey && tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT') {
+    const searchEl = document.getElementById('portalSearch');
+    if (searchEl) { event.preventDefault(); searchEl.focus(); }
+  } else if (event.key === 'Escape' && event.target?.id === 'portalSearch' && portalSearch) {
+    portalSearch = '';
+    render();
+    document.getElementById('portalSearch')?.focus();
+  }
+});
 document.getElementById('source-dialog').addEventListener('click', event => { if (event.target.closest('[data-action="close-modal"]') || event.target === event.currentTarget) event.currentTarget.close(); });
 window.addEventListener('hashchange', () => {
   selectedTab = 'profile'; state.page = 1; state.inventorySearch = ''; state.inventoryCommodity = 'all'; state.inventoryIncludeEmpty = false;
   document.body.classList.remove('menu-open');
   const cur = route().split('/')[0];
-  if (authState.authenticated && cur === 'reproses' && !reprosesData) void loadReproses();
-  else if (authState.authenticated && cur !== 'home' && cur !== 'reproses' && !payload) void load();
+  if (authState.authenticated && cur === 'dev-audit') { if (authState.isDeveloper) void loadDevAudit(); }
+  else if (authState.authenticated && cur === 'reproses' && !reprosesData) void loadReproses();
+  else if (authState.authenticated && cur !== 'home' && cur !== 'reproses' && cur !== 'dev-audit' && !payload) void load();
   render(); window.scrollTo(0, 0);
 });
+const scrollTopBtn = document.createElement('button');
+scrollTopBtn.id = 'scrollTopBtn';
+scrollTopBtn.type = 'button';
+scrollTopBtn.className = 'scroll-top-btn';
+scrollTopBtn.setAttribute('aria-label', 'Kembali ke atas');
+scrollTopBtn.title = 'Kembali ke atas';
+scrollTopBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>';
+scrollTopBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+document.body.appendChild(scrollTopBtn);
+window.addEventListener('scroll', () => scrollTopBtn.classList.toggle('is-visible', window.scrollY > 360), { passive: true });
+applyTheme();
 await checkAuth();
 if (authState.authenticated) {
   await loadPortal();
   const cur = route().split('/')[0];
-  if (cur === 'reproses') await loadReproses();
+  if (cur === 'dev-audit') { if (authState.isDeveloper) await loadDevAudit(); }
+  else if (cur === 'reproses') await loadReproses();
   else if (cur !== 'home') await load();
 }
 render();

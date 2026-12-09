@@ -1,4 +1,4 @@
-import { h, icon, number, date, badge, empty } from './lib.js';
+import { h, icon, number, date, badge, empty, themeToggleButton } from './lib.js';
 
 const MONTH_NAMES = {
   '01': 'Jan', '02': 'Feb', '03': 'Mar', '04': 'Apr', '05': 'Mei', '06': 'Jun',
@@ -746,8 +746,7 @@ export function reprosesPage(data, rState, unit, meta = {}) {
       (activeTab === 'sdi' ? sdiPage(data, unit)
         : activeTab === 'mitra' ? mitraGudangPage(data, unit)
           : activeTab === 'mo' ? moListPage(data, rState, unit)
-            : activeTab === 'audit' ? auditPage(data, unit)
-              : overviewPage(data, rState, unit));
+            : overviewPage(data, rState, unit));
   }
 
   return `
@@ -768,14 +767,7 @@ export function reprosesPage(data, rState, unit, meta = {}) {
         ${navBtn('sdi', 'Per SDI & Kuota', 'file', data?.bySdi?.length || '')}
         ${navBtn('mitra', 'Mitra, Gudang & SPK', 'users', data?.byMitra?.length || '')}
         ${navBtn('mo', 'Data Proses Reproses', 'database', data?.records?.length || '')}
-        ${navBtn('audit', 'Hasil Samping & Audit', 'shield', data?.issues?.length ?? '')}
       </nav>
-      <div class="sidebar-guide">
-        <span class="sidebar-guide-icon">${icon('link')}</span>
-        <strong>Live Google Sheets</strong>
-        <p>Tarik data dari Master Data Reproses / RAW_REPROSES tanpa mengubah sumber asli.</p>
-        <a href="/api/reproses.csv">Ekspor CSV Reproses ${icon('arrow')}</a>
-      </div>
       <div class="sidebar-bottom">
         <span class="status-light"></span>
         <div><strong>${isCloud ? 'Mode Cloud' : 'Lingkungan lokal'}</strong><small>${isCloud ? 'Vercel + Google Sheets' : 'Data tersinkron lokal'}</small></div>
@@ -790,6 +782,7 @@ export function reprosesPage(data, rState, unit, meta = {}) {
           <a href="#/home" class="btn small ghost">Portal</a>${icon('chevron')}<b>Monitoring Reproses</b>
         </div>
         <div class="topbar-right">
+          ${themeToggleButton('theme-toggle-btn dash-theme-btn')}
           <button class="btn small print-top-btn" data-action="print">${icon('printer')}Cetak / PDF</button>
           <span class="local-badge">${icon('terminal')} ${isCloud ? 'CLOUD' : 'LOCAL'}</span>
           <span class="year-badge">2026</span>
