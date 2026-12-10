@@ -115,24 +115,32 @@
     }
     .rebag-top-row {
       display: grid;
+      grid-template-columns: minmax(0, 1fr);
       gap: 6px;
     }
     .rebag-top-meta {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
+      min-width: 0;
       font-size: 10.5px;
     }
     .rebag-top-name {
       display: flex;
       align-items: center;
       gap: 8px;
+      flex: 1;
       min-width: 0;
+      overflow: hidden;
       color: #123966;
       font-weight: 600;
     }
+    .rebag-top-name .badge {
+      flex-shrink: 0;
+    }
     .rebag-top-name span.truncate {
+      min-width: 0;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -150,6 +158,7 @@
       flex-shrink: 0;
     }
     .rebag-top-val {
+      flex-shrink: 0;
       font-variant-numeric: tabular-nums;
       color: #123966;
       font-weight: 650;
@@ -284,8 +293,12 @@
     }
     @media (max-width: 640px) {
       .rebag-kpi-grid, .rebag-kpi-3, .rebag-mini-cards { grid-template-columns: 1fr; }
-      .rebag-period-bar-row { grid-template-columns: 95px minmax(0, 1fr) 85px; gap: 8px; }
-      .rebag-modal { width: 96vw; max-height: 90vh; border-radius: 14px; }
+      .rebag-top-list, .rebag-overview-body, .rebag-period-bars { padding-left: 14px; padding-right: 14px; }
+      .rebag-panel-foot { padding: 12px 14px 14px; }
+      .rebag-top-meta { font-size: 10px; gap: 6px; }
+      .rebag-period-bar-row { grid-template-columns: 78px minmax(0, 1fr) auto; gap: 8px; font-size: 9.5px; }
+      .rebag-modal-backdrop { padding: 10px; }
+      .rebag-modal { width: 100%; max-height: 92vh; border-radius: 14px; }
       .rebag-modal-head, .rebag-modal-chips { padding: 12px 14px; }
     }
   </style>
