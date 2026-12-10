@@ -1,5 +1,5 @@
 import { h, icon, date, applyTheme, toggleTheme, themeToggleButton } from './lib.js';
-import { rebagDashboardView } from './views-rebag.js';
+import { rebagDashboardView, rebagDetailModalView } from './views-rebag.js';
 import { loginView } from './portal.js';
 
 let rebagPayload = null;
@@ -143,10 +143,11 @@ function render() {
       + `<div class="notice error">${icon('alert')}<div><strong>Gagal memuat data Rebagging</strong><p>${h(rebagError)}</p></div><button class="btn small" data-action="rebag-refresh">${icon('refresh')}Coba lagi</button></div>`;
   } else {
     content = header('DIVISI OPERASI · PROSES 2', tabMeta.title, tabMeta.sub, rebagActions)
-      + rebagDashboardView(rebagPayload, state, state.unit);
+      + rebagDashboardView(rebagPayload, state, state.unit, { includeModal: false });
   }
 
-  app.innerHTML = layout(content, 'Monitoring Rebagging');
+  const modalHtml = rebagPayload ? rebagDetailModalView(rebagPayload, state, state.unit) : '';
+  app.innerHTML = layout(content, 'Monitoring Rebagging') + modalHtml;
   document.title = 'Monitoring Rebagging · Portal BULOG';
   if (activeId) {
     const replacement = document.getElementById(activeId);

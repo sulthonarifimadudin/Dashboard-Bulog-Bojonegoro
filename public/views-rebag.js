@@ -606,17 +606,10 @@ function renderDetailModal(filtered, state, unit) {
   </div>`;
 }
 
-export function rebagDashboardView(rebagData, state, unit) {
+function filterRebagRecords(rebagData, state) {
   const records = rebagData?.records || [];
-  const years = rebagData?.availableYears || [];
-  const months = rebagData?.availableMonths || [];
   const tab = state.tab || 'overview';
-
-  const filteredMonthsForYear = state.rebagYear === 'all'
-    ? months
-    : months.filter(m => m.startsWith(String(state.rebagYear) + '-'));
-
-  const filtered = records.filter(r => {
+  return records.filter(r => {
     if (state.rebagYear !== 'all' && String(r.year) !== String(state.rebagYear)) return false;
     if (tab !== 'periode' && state.rebagMonth !== 'all' && r.monthKey !== state.rebagMonth) return false;
     if (tab === 'banpang' && r.jenis !== 'BANPANG') return false;
@@ -634,6 +627,24 @@ export function rebagDashboardView(rebagData, state, unit) {
     }
     return true;
   });
+}
+
+export function rebagDetailModalView(rebagData, state, unit = 'kg') {
+  if (!rebagData || !state?.rebagDetail) return '';
+  return renderDetailModal(filterRebagRecords(rebagData, state), state, unit);
+}
+
+export function rebagDashboardView(rebagData, state, unit, { includeModal = true } = {}) {
+  const records = rebagData?.records || [];
+  const years = rebagData?.availableYears || [];
+  const months = rebagData?.availableMonths || [];
+  const tab = state.tab || 'overview';
+
+  const filteredMonthsForYear = state.rebagYear === 'all'
+    ? months
+    : months.filter(m => m.startsWith(String(state.rebagYear) + '-'));
+
+  const filtered = filterRebagRecords(rebagData, state);
 
   const syncStrip = `<div class="sync-strip">
     <div>
@@ -678,6 +689,6 @@ export function rebagDashboardView(rebagData, state, unit) {
     body = renderTransactionsTab(filtered, state, unit);
   }
 
-  const modalHtml = renderDetailModal(filtered, state, unit);
+  const modalHtml = includeModal ? renderDetailModal(filtered, state, unit) : '';
   return `${syncStrip}${filterBar}${body}${modalHtml}`;
 }
