@@ -41,18 +41,20 @@
       "description": "Penyerapan gabah/beras dalam negeri melalui Mitra Kerja Pengadaan (MKP) dan Gapoktan sesuai standar Harga Pembelian Pemerintah (HPP).",
       "processes": [
         {
-          "id": "pgd-penyerapan",
-          "name": "Monitoring Realisasi Pengadaan Gabah/Beras",
-          "description": "Capaian penyerapan harian gabah/beras Satgas Pengadaan terhadap target serapan wilayah kerja cabang.",
-          "status": "planned",
-          "badge": "Segera Hadir"
+          "id": "pgd-gabah-beras",
+          "name": "Monitoring Pengadaan Gabah / Beras",
+          "description": "Pantau target vs realisasi GKP PSO, Setara Beras, tren bulanan, rekap vendor (MPP vs Petani/Poktan), dan transaksi PO ERP.",
+          "status": "active",
+          "route": "/pengadaan.html?komoditi=gabah-beras",
+          "badge": "Aktif · Gabah/Beras"
         },
         {
-          "id": "pgd-kontrak",
-          "name": "Monitoring Kontrak & Mitra Pengadaan",
-          "description": "Status perjanjian kontrak MKP/Gapoktan, progres pengiriman, dan pemeriksaan kualitas awal (QC) pengadaan.",
-          "status": "planned",
-          "badge": "Segera Hadir"
+          "id": "pgd-jagung",
+          "name": "Monitoring Pengadaan Jagung",
+          "description": "Pantau target vs realisasi Jagung Pipil Kering (JPK/PSO), komposisi kemasan 50 kg vs curah, tren bulanan, vendor, dan transaksi PO ERP.",
+          "status": "active",
+          "route": "/pengadaan.html?komoditi=jagung",
+          "badge": "Aktif · Jagung"
         }
       ]
     },

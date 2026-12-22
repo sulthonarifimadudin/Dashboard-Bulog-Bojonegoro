@@ -8,6 +8,7 @@ import { escapeCsv } from './etl/values.mjs';
 import { extractGoogle } from './adapters/google.mjs';
 import { extractAndTransformRebagLive } from './adapters/rebagLive.mjs';
 import { extractReprosesData } from './adapters/reprosesLive.mjs';
+import { extractPengadaanData } from './adapters/pengadaanLocal.mjs';
 import { transform } from './etl/transform.mjs';
 import { verifyPassword, createSessionToken, getSession, setSessionCookie, clearSessionCookie, readJsonBody, createDevToken, isDeveloperSession, setDevCookie, clearDevCookie } from './auth.mjs';
 
@@ -66,6 +67,15 @@ export function createRequestHandler(config, store, pipeline, getPort = () => co
     }
     const fresh = await extractReprosesData(config);
     reprosesCache = { data: fresh, fetchedAt: Date.now() };
+    return fresh;
+  };
+  let pengadaanCache = { data: null, fetchedAt: 0 };
+  const loadPengadaan = (force = false) => {
+    if (!force && pengadaanCache.data && Date.now() - pengadaanCache.fetchedAt < 30000) {
+      return pengadaanCache.data;
+    }
+    const fresh = extractPengadaanData(config);
+    pengadaanCache = { data: fresh, fetchedAt: Date.now() };
     return fresh;
   };
 
@@ -401,6 +411,49 @@ export function createRequestHandler(config, store, pipeline, getPort = () => co
       if (url.pathname === '/api/dashboard' && req.method === 'GET') {
         const d = await store.getCurrent();
         json(d ? 200 : 503, d ? { totals: d.totals, coverage: d.coverage, sourceDates: d.sourceDates } : { error: 'Belum ada snapshot valid.' });
+        return;
+      }
+
+      if (url.pathname === '/api/pengadaan' && req.method === 'GET') {
+        try {
+          const force = url.searchParams.get('refresh') === '1';
+          const komoditi = url.searchParams.get('komoditi');
+          const data = loadPengadaan(force);
+          if (komoditi && data.commodities[komoditi]) {
+            json(200, {
+              ok: true,
+              mode: data.mode,
+              sourceFile: data.sourceFile,
+              updatedAt: data.updatedAt,
+              periodDate: data.periodDate,
+              sheetCount: data.sheetCount,
+              data: data.commodities[komoditi]
+            });
+            return;
+          }
+          json(200, { ok: true, ...data });
+        } catch (e) {
+          json(500, { ok: false, error: 'Gagal membaca data Pengadaan: ' + e.message });
+        }
+        return;
+      }
+
+      if (url.pathname === '/api/pengadaan.csv' && req.method === 'GET') {
+        const komoditi = url.searchParams.get('komoditi') === 'jagung' ? 'jagung' : 'gabah-beras';
+        const kind = url.searchParams.get('type') === 'transactions' ? 'transactions' : 'vendors';
+        const data = loadPengadaan(false);
+        const c = data.commodities[komoditi];
+        if (kind === 'transactions') {
+          const head = ['No', 'Mitra', 'Gudang/Wilayah', 'SKU', 'No PO', 'Tgl PO', 'Tgl Berlaku', 'Kuantum PO (kg)', 'Harga (Rp)', 'Total Nilai (Rp)', 'No LHPK', 'Tgl LHPK', 'Kuantum LHPK (kg)', 'TMS (kg)', 'No Inbound', 'Tgl Inbound', 'Kuantum IN (kg)', 'Sisa PO (kg)'];
+          const rows = (c.transactions || []).map((t, i) => [i + 1, t.mitra, t.gudang, t.sku, t.poNo, t.poDate || '', t.dueDate || '', t.qtyKg, t.priceRp, t.totalRp, t.qcNo, t.qcDate || '', t.qcKg, t.tmsKg, t.inNo, t.inDate || '', t.inKg, t.sisaPoKg]);
+          res.writeHead(200, { ...headers, 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': `attachment; filename="pengadaan-${komoditi}-po.csv"` });
+          res.end('\ufeff' + [head, ...rows].map(r => r.map(escapeCsv).join(',')).join('\r\n'));
+          return;
+        }
+        const head = ['No', 'Vendor / Mitra', 'Kategori', 'Wilayah', 'Desa', 'Kecamatan', 'Kemasan', 'S/D Kemarin (kg)', 'Hari Ini (kg)', 'Total S/D Hari Ini (kg)'];
+        const rows = (c.vendors || []).map((v, i) => [i + 1, v.name, v.category, v.region, v.desa || '', v.kecamatan || '', v.kemasan || '', v.prevKg, v.todayKg, v.totalKg]);
+        res.writeHead(200, { ...headers, 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': `attachment; filename="pengadaan-${komoditi}-vendor.csv"` });
+        res.end('\ufeff' + [head, ...rows].map(r => r.map(escapeCsv).join(',')).join('\r\n'));
         return;
       }
 

@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#14532d">
+  <meta name="description" content="Dashboard Monitoring Divisi Pengadaan BULOG KC Bojonegoro · Gabah/Beras & Jagung.">
+  <title>Monitoring Pengadaan · Portal BULOG</title>
+  <link rel="icon" type="image/x-icon" href="/favicon.ico?v=bulog">
+  <link rel="shortcut icon" type="image/x-icon" href="/favicon.ico?v=bulog">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/v2.css">
+  <style>
+    /* === Nuansa Hijau Khusus Divisi Pengadaan === */
+    :root {
+      --pgd-900: #14532d;
+      --pgd-800: #166534;
+      --pgd-700: #15803d;
+      --pgd-600: #16a34a;
+      --pgd-500: #22c55e;
+      --pgd-100: #dcfce7;
+      --pgd-50:  #f0fdf4;
+      --pgd-border: #bbf7d0;
+      --pgd-teal: #0f766e;
+    }
+
+    body.pgd-theme {
+      --blue: var(--pgd-700);
+      --blue-dark: var(--pgd-900);
+      --accent: var(--pgd-600);
+      background: #f4faf6;
+    }
+
+    body.pgd-theme .sidebar {
+      background: linear-gradient(180deg, #0f3f22 0%, #14532d 55%, #166534 100%);
+      border-right-color: rgba(187, 247, 208, 0.14);
+    }
+
+    body.pgd-theme .sidebar .workspace {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(187, 247, 208, 0.18);
+    }
+
+    body.pgd-theme .sidebar .workspace-mark {
+      background: #22c55e;
+      color: #052e16;
+    }
+
+    body.pgd-theme .sidebar .workspace-dot {
+      background: #4ade80;
+    }
+
+    body.pgd-theme .sidebar .nav-item.active,
+    body.pgd-theme .sidebar .nav-item:hover {
+      background: rgba(34, 197, 94, 0.22);
+      color: #ffffff;
+    }
+
+    body.pgd-theme .sidebar .nav-item.active {
+      background: #16a34a !important;
+      box-shadow: 0 4px 12px rgba(20, 83, 45, 0.35);
+    }
+
+    body.pgd-theme .sidebar .sidebar-guide {
+      background: rgba(240, 253, 244, 0.09);
+      border-color: rgba(187, 247, 208, 0.2);
+    }
+
+    body.pgd-theme .sidebar .sidebar-guide a {
+      color: #86efac;
+    }
+
+    body.pgd-theme .topbar {
+      border-bottom: 1px solid #d7eedf;
+    }
+
+    body.pgd-theme .eyebrow {
+      color: var(--pgd-700);
+    }
+
+    body.pgd-theme .btn.primary {
+      background: var(--pgd-700);
+      border-color: var(--pgd-700);
+      color: #fff;
+    }
+    body.pgd-theme .btn.primary:hover:not(:disabled) {
+      background: var(--pgd-800);
+      border-color: var(--pgd-800);
+    }
+
+    body.pgd-theme .unit-switch button.active {
+      background: var(--pgd-700);
+      color: #fff;
+    }
+
+    body.pgd-theme .local-badge {
+      background: #dcfce7;
+      color: #166534;
+      border-color: #86efac;
+    }
+
+    body.pgd-theme .year-badge {
+      background: #ecfdf5;
+      color: #14532d;
+      border-color: #a7f3d0;
+    }
+
+    body.pgd-theme .avatar {
+      background: var(--pgd-700);
+    }
+
+    body.pgd-theme .sync-strip {
+      border-color: #ccebd7;
+      background: #f6fdf8;
+    }
+
+    body.pgd-theme .sync-strip .status-dot {
+      background: #16a34a;
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.18);
+    }
+
+    .pgd-commodity-switch {
+      display: inline-flex;
+      padding: 4px;
+      background: #e7f6ec;
+      border: 1px solid #c6ebd3;
+      border-radius: 10px;
+      gap: 4px;
+    }
+    .pgd-commodity-switch a {
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 7px;
+      color: #166534;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all .15s ease;
+    }
+    .pgd-commodity-switch a.active {
+      background: #15803d;
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(21, 128, 61, 0.28);
+    }
+
+    .pgd-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .pgd-kpi {
+      background: #fff;
+      border: 1px solid #d7eedf;
+      border-radius: 12px;
+      padding: 16px 18px;
+      position: relative;
+      overflow: hidden;
+    }
+    .pgd-kpi::before {
+      content: '';
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 4px;
+      background: linear-gradient(180deg, #16a34a, #15803d);
+    }
+    .pgd-kpi-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .pgd-kpi-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: #ecfdf5;
+      color: #15803d;
+      display: grid;
+      place-items: center;
+    }
+    .pgd-kpi-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: #4b6b57;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+    }
+    .pgd-kpi-value {
+      font-size: 24px;
+      font-weight: 700;
+      color: #14532d;
+      margin: 4px 0 6px;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.15;
+    }
+    .pgd-kpi-value span {
+      font-size: 12px;
+      font-weight: 600;
+      color: #3f6f52;
+      margin-left: 4px;
+    }
+    .pgd-kpi-sub {
+      font-size: 11px;
+      color: #557661;
+    }
+
+    .pgd-split-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .pgd-split-grid .panel {
+      margin-bottom: 0;
+      border-color: #d7eedf;
+    }
+    body.pgd-theme .panel {
+      border-color: #d7eedf;
+    }
+
+    .pgd-region-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      padding: 4px 20px 20px;
+    }
+    .pgd-region-card {
+      background: #f6fdf8;
+      border: 1px solid #ccebd7;
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .pgd-region-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .pgd-region-head b {
+      color: #14532d;
+      font-size: 14px;
+    }
+    .pgd-pct-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #dcfce7;
+      color: #166534;
+    }
+    .pgd-pct-pill.over {
+      background: #15803d;
+      color: #fff;
+    }
+    .pgd-pct-pill.warn {
+      background: #fef3c7;
+      color: #92400e;
+    }
+    .pgd-progress-track {
+      height: 10px;
+      background: #e1f4e8;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 8px 0 10px;
+    }
+    .pgd-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #16a34a, #0f766e);
+      border-radius: 999px;
+      transition: width .3s ease;
+    }
+    .pgd-region-meta {
+      display: grid;
+      gap: 3px;
+      font-size: 11px;
+      color: #3f624d;
+    }
+    .pgd-region-meta b {
+      color: #14532d;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pgd-ratio-wrap {
+      padding: 4px 20px 20px;
+      display: grid;
+      gap: 14px;
+    }
+    .pgd-ratio-track {
+      height: 16px;
+      border-radius: 999px;
+      background: #e5f5eb;
+      overflow: hidden;
+      display: flex;
+    }
+    .pgd-seg-emerald { background: #15803d; height: 100%; }
+    .pgd-seg-teal    { background: #14b8a6; height: 100%; }
+    .pgd-ratio-cards {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .pgd-ratio-card {
+      padding: 12px 14px;
+      border-radius: 9px;
+      border: 1px solid #d7eedf;
+      background: #f6fdf8;
+    }
+    .pgd-ratio-card small { display: block; font-size: 10.5px; color: #4b6b57; }
+    .pgd-ratio-card strong { display: block; font-size: 17px; color: #14532d; margin: 3px 0; font-variant-numeric: tabular-nums; }
+    .pgd-ratio-card span { font-size: 10.5px; color: #15803d; font-weight: 600; }
+
+    .pgd-bar-chart {
+      padding: 4px 20px 18px;
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 8px;
+      align-items: end;
+      min-height: 220px;
+    }
+    .pgd-bar-col {
+      display: grid;
+      justify-items: center;
+      gap: 6px;
+      align-self: end;
+    }
+    .pgd-bar-val {
+      font-size: 9.5px;
+      font-weight: 600;
+      color: #166534;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .pgd-bar-track-v {
+      width: 100%;
+      max-width: 34px;
+      height: 150px;
+      background: #e9f7ee;
+      border-radius: 7px 7px 4px 4px;
+      display: flex;
+      align-items: flex-end;
+      overflow: hidden;
+    }
+    .pgd-bar-fill-v {
+      width: 100%;
+      background: linear-gradient(180deg, #22c55e, #15803d);
+      border-radius: 7px 7px 0 0;
+      min-height: 2px;
+      transition: height .3s ease;
+    }
+    .pgd-bar-fill-v.zero {
+      background: #d1e7d8;
+      min-height: 2px;
+    }
+    .pgd-bar-lbl {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: #3f624d;
+    }
+
+    .pgd-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+    .pgd-tabs button {
+      border: 1px solid #c6ebd3;
+      background: #fff;
+      color: #166534;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+    .pgd-tabs button.active {
+      background: #15803d;
+      color: #fff;
+      border-color: #15803d;
+    }
+
+    .pgd-chart-scroll { overflow-x: auto; }
+    .pgd-chart-scroll .pgd-bar-chart { min-width: 620px; }
+
+    /* Dark Mode Overrides untuk Divisi Pengadaan (Hijau Gelap Elegan) */
+    html[data-theme="dark"] body.pgd-theme {
+      background: #08150e;
+    }
+    html[data-theme="dark"] body.pgd-theme .sidebar {
+      background: linear-gradient(180deg, #07190f 0%, #0d2b1a 60%, #103822 100%);
+    }
+    html[data-theme="dark"] body.pgd-theme .pgd-kpi,
+    html[data-theme="dark"] body.pgd-theme .pgd-region-card,
+    html[data-theme="dark"] body.pgd-theme .pgd-ratio-card,
+    html[data-theme="dark"] body.pgd-theme .panel,
+    html[data-theme="dark"] body.pgd-theme .sync-strip {
+      background: #0d1f15;
+      border-color: #1f4630;
+    }
+    html[data-theme="dark"] body.pgd-theme .pgd-kpi-value,
+    html[data-theme="dark"] body.pgd-theme .pgd-region-head b,
+    html[data-theme="dark"] body.pgd-theme .pgd-region-meta b,
+    html[data-theme="dark"] body.pgd-theme .pgd-ratio-card strong,
+    html[data-theme="dark"] body.pgd-theme .pgd-bar-val {
+      color: #bbf7d0;
+    }
+    html[data-theme="dark"] body.pgd-theme .pgd-kpi-label,
+    html[data-theme="dark"] body.pgd-theme .pgd-kpi-sub,
+    html[data-theme="dark"] body.pgd-theme .pgd-region-meta,
+    html[data-theme="dark"] body.pgd-theme .pgd-ratio-card small,
+    html[data-theme="dark"] body.pgd-theme .pgd-bar-lbl {
+      color: #86b398;
+    }
+    html[data-theme="dark"] body.pgd-theme .pgd-kpi-icon {
+      background: #143623;
+      color: #4ade80;
+    }
+    html[data-theme="dark"] body.pgd-theme .pgd-progress-track,
+    html[data-theme="dark"] body.pgd-theme .pgd-ratio-track,
+    html[data-theme="dark"] body.pgd-theme .pgd-bar-track-v {
+      background: #143020;
+    }
+    html[data-theme="dark"] body.pgd-theme .pgd-commodity-switch {
+      background: #0d2618;
+      border-color: #1f4a31;
+    }
+    html[data-theme="dark"] body.pgd-theme .pgd-commodity-switch a {
+      color: #86efac;
+    }
+    html[data-theme="dark"] body.pgd-theme .pgd-tabs button {
+      background: #0d1f15;
+      border-color: #1f4630;
+      color: #86efac;
+    }
+    html[data-theme="dark"] body.pgd-theme .pgd-tabs button.active {
+      background: #16a34a;
+      border-color: #16a34a;
+      color: #052e16;
+    }
+    html[data-theme="dark"] body.pgd-theme .topbar {
+      border-bottom-color: #1d402c;
+    }
+
+    @media (max-width: 1100px) {
+      .pgd-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .pgd-split-grid { grid-template-columns: 1fr; }
+      .pgd-region-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .pgd-kpi-grid { grid-template-columns: 1fr; }
+      .pgd-ratio-cards { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body class="pgd-theme">
+  <div id="app">
+    <div class="boot">
+      <div class="boot-mark" style="background:#15803d">PGD</div>
+      <h1>Menyiapkan Dashboard Pengadaan</h1>
+      <p>Membaca data pengadaan Gabah/Beras &amp; Jagung dari sumber lokal.</p>
+      <span class="spinner"></span>
+    </div>
+  </div>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="/pengadaan-app.js"></script>
+</body>
+</html>
+
