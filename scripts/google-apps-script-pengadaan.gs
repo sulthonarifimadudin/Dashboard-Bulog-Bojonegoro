@@ -185,7 +185,6 @@ function pgdParsePoRows_(values, kind) {
   for (var r = startRow; r < values.length; r++) {
     var row = values[r];
     if (!row) continue;
-    var rowNum = r + 1;
     var a = pgdStr_(row[0]);
     var b = pgdStr_(row[1]);
     var c = pgdStr_(row[2]);
@@ -194,12 +193,22 @@ function pgdParsePoRows_(values, kind) {
     var f = row[5];
     var g = row[6];
     var h = pgdNum_(row[7]);
+    var qcCell = pgdStr_(row[10]);
+    var inCell = pgdStr_(row[14]);
 
-    if (/^(JUMLAH|TOTAL|SUBTOTAL)/i.test(b)) continue;
-    if (kind === 'GABAH_BERAS' && rowNum >= 2725 && !e && !d) continue;
-    if (!b && !e && !pgdStr_(row[10]) && !pgdStr_(row[14]) && !h) continue;
+    // Deteksi dinamis akhir tabel transaksi ERP (tanpa hardcode nomor baris 2725)
+    if (/^(GRAND\s+)?TOTAL$/i.test(b) || /^(GRAND\s+)?TOTAL$/i.test(a)) {
+      if (out.length >= 100 && !e && !qcCell && !inCell) break;
+      continue;
+    }
+    if (/^(JUMLAH|SUBTOTAL)/i.test(b)) continue;
     if (pgdStr_(f) && /lunas/i.test(pgdStr_(f))) continue;
+    if (!b && !e && !qcCell && !inCell && !h) continue;
     if (e && !/^PO/i.test(e) && !lastPo.poNo) continue;
+
+    // Abaikan baris ringkasan bawah yang bukan baris PO maupun pengiriman lanjutan
+    var hasDeliveryData = Boolean(qcCell || inCell || pgdNum_(row[12]) > 0 || pgdNum_(row[16]) > 0);
+    if (!e && !d && !hasDeliveryData && h === 0) continue;
 
     var isNewPo = Boolean(e && /^PO/i.test(e)) || Boolean(a && /^\d+(\.\d+)?$/.test(a) && b);
     var poNo = e || lastPo.poNo;
@@ -307,20 +316,24 @@ function pgdExtractAll_(srcSs) {
     }
   }
 
-  // 4. REKAP GKP (Vendor Gabah/Beras)
+  // 4. REKAP GKP (Vendor Gabah/Beras) - deteksi akhir tabel dinamis di baris TOTAL
   var rekapGkpVals = pgdReadValues_(srcSs, PGD_CONFIG.SOURCE_SHEETS.REKAP_GKP);
   var gkpVendors = [];
   var curGkpReg = 'Bojonegoro';
-  for (var vg = 6; vg < Math.min(rekapGkpVals.length, 95); vg++) {
+  for (var vg = 6; vg < rekapGkpVals.length; vg++) {
     var vr = rekapGkpVals[vg];
     if (!vr) continue;
     var vName = pgdStr_(vr[1]);
+    if (/^TOTAL$/i.test(vName) || /^TOTAL$/i.test(pgdStr_(vr[0]))) {
+      if (gkpVendors.length >= 10) break;
+      continue;
+    }
     if (/^(BOJONEGORO|TUBAN|LAMONGAN)$/i.test(vName)) {
       if (vName.toUpperCase() === 'BOJONEGORO') curGkpReg = 'Tuban';
       else if (vName.toUpperCase() === 'TUBAN') curGkpReg = 'Lamongan';
       continue;
     }
-    if (/^TOTAL$/i.test(vName) || !pgdStr_(vr[0]) || !vName) continue;
+    if (!pgdStr_(vr[0]) || !vName) continue;
     gkpVendors.push([
       gkpVendors.length + 1,
       vName,
@@ -362,64 +375,66 @@ function pgdExtractAll_(srcSs) {
     ]);
   }
 
-  // 6. REKAP JPK (Vendor & Target Jagung)
+  // 6. REKAP JPK (Vendor & Target Jagung) - deteksi akhir tabel dinamis di baris TOTAL
   var rekapJpkVals = pgdReadValues_(srcSs, PGD_CONFIG.SOURCE_SHEETS.REKAP_JPK);
   var jpkVendors = [];
   var jpkCurReg = 'Bojonegoro';
   var jpkRegReal = { Bojonegoro: 0, Tuban: 0, Lamongan: 0 };
   var jpkRegTarget = { Bojonegoro: 0, Tuban: 0, Lamongan: 0 };
   var jpkCurahKg = 0, jpk50Kg = 0;
+  var jpkAfterTotal = false;
 
   for (var rj = 6; rj < rekapJpkVals.length; rj++) {
     var jr = rekapJpkVals[rj];
     if (!jr) continue;
-    var rowNum = rj + 1;
     var jName = pgdStr_(jr[1]);
     var jNo = pgdStr_(jr[0]);
 
-    // Subtotal wilayah (baris 50..133 tanpa nomor di kol A)
-    if (/^(BOJONEGORO|TUBAN|LAMONGAN)$/i.test(jName) && rowNum >= 50 && rowNum <= 133 && !jNo) {
-      var jReg = pgdNormRegion_(jName);
-      if (rowNum <= 131 && pgdNum_(jr[8]) > 0 && pgdStr_(jr[6]) !== '') {
-        jpkRegReal[jReg] = pgdNum_(jr[8]);
-        if (jReg === 'Bojonegoro') jpkCurReg = 'Tuban';
-        else if (jReg === 'Tuban') jpkCurReg = 'Lamongan';
+    if (!jpkAfterTotal) {
+      if (/^TOTAL$/i.test(jName) || /^TOTAL$/i.test(jNo)) {
+        if (jpkVendors.length >= 10) jpkAfterTotal = true;
+        continue;
       }
-      continue;
-    }
-    // Blok ringkasan kemasan (baris 134..136)
-    if (rowNum >= 134 && rowNum <= 136) {
+      // Subtotal wilayah (tanpa nomor di kol A)
+      if (/^(BOJONEGORO|TUBAN|LAMONGAN)$/i.test(jName) && !jNo) {
+        var jReg = pgdNormRegion_(jName);
+        if (pgdNum_(jr[8]) > 0 && pgdStr_(jr[6]) !== '') {
+          jpkRegReal[jReg] = pgdNum_(jr[8]);
+          if (jReg === 'Bojonegoro') jpkCurReg = 'Tuban';
+          else if (jReg === 'Tuban') jpkCurReg = 'Lamongan';
+        }
+        continue;
+      }
+      if (!jNo || !jName) continue;
+
+      var ket = pgdStr_(jr[2]).toUpperCase() || 'LAINNYA';
+      var kemasan = pgdStr_(jr[5]).toUpperCase() || '50 KG';
+      var vReg = jpkCurReg;
+      if (/BOJONEGORO/i.test(ket)) vReg = 'Bojonegoro';
+      else if (/TUBAN/i.test(ket)) vReg = 'Tuban';
+      else if (/LAMONGAN/i.test(ket)) vReg = 'Lamongan';
+
+      jpkVendors.push([
+        jpkVendors.length + 1,
+        jName,
+        ket,
+        vReg,
+        pgdStr_(jr[3]),
+        pgdStr_(jr[4]),
+        kemasan,
+        pgdNum_(jr[6]),
+        pgdNum_(jr[7]),
+        pgdNum_(jr[8])
+      ]);
+    } else {
+      // Blok ringkasan kemasan & target per wilayah setelah baris TOTAL
       var hTxt = pgdStr_(jr[7]).toUpperCase();
-      if (hTxt.indexOf('CURAH') >= 0) jpkCurahKg = pgdNum_(jr[8]);
-      if (hTxt.indexOf('50') >= 0) jpk50Kg = pgdNum_(jr[8]);
+      if (hTxt.indexOf('CURAH') >= 0 && pgdNum_(jr[8]) > 0) jpkCurahKg = pgdNum_(jr[8]);
+      if (hTxt.indexOf('50') >= 0 && pgdNum_(jr[8]) > 0) jpk50Kg = pgdNum_(jr[8]);
+      if (/^(BOJONEGORO|TUBAN|LAMONGAN)$/i.test(jName) && pgdNum_(jr[2]) > 0) {
+        jpkRegTarget[pgdNormRegion_(jName)] = pgdNum_(jr[2]);
+      }
     }
-    // Blok target per wilayah (baris >= 134)
-    if (rowNum >= 134 && /^(BOJONEGORO|TUBAN|LAMONGAN)$/i.test(jName)) {
-      jpkRegTarget[pgdNormRegion_(jName)] = pgdNum_(jr[2]);
-      continue;
-    }
-    if (rowNum >= 132) continue;
-    if (!jNo || !jName) continue;
-
-    var ket = pgdStr_(jr[2]).toUpperCase() || 'LAINNYA';
-    var kemasan = pgdStr_(jr[5]).toUpperCase() || '50 KG';
-    var vReg = jpkCurReg;
-    if (/BOJONEGORO/i.test(ket)) vReg = 'Bojonegoro';
-    else if (/TUBAN/i.test(ket)) vReg = 'Tuban';
-    else if (/LAMONGAN/i.test(ket)) vReg = 'Lamongan';
-
-    jpkVendors.push([
-      jpkVendors.length + 1,
-      jName,
-      ket,
-      vReg,
-      pgdStr_(jr[3]),
-      pgdStr_(jr[4]),
-      kemasan,
-      pgdNum_(jr[6]),
-      pgdNum_(jr[7]),
-      pgdNum_(jr[8])
-    ]);
   }
 
   // Fallback jika subtotal wilayah / kemasan kosong
@@ -547,14 +562,29 @@ function pgdWriteStyledTable_(sheet, bannerRow, headers, dataRows, totalRow, num
 }
 
 function pgdComputeHash_(data) {
+  var poQty = 0, poVal = 0, poQc = 0, poTms = 0, poIn = 0, poSisa = 0, poDocs = 0;
+  for (var i = 0; i < data.allPoRows.length; i++) {
+    var p = data.allPoRows[i];
+    poQty += p[8] || 0;
+    poVal += p[10] || 0;
+    poQc += p[13] || 0;
+    poTms += p[14] || 0;
+    poIn += p[17] || 0;
+    poSisa += p[18] || 0;
+    if (p[11]) poDocs++;
+    if (p[15]) poDocs++;
+  }
+  var vGkpSum = data.gkpVendors.reduce(function(s, v) { return s + (v[8] || 0); }, 0);
+  var vJpkSum = data.jpkVendors.reduce(function(s, v) { return s + (v[9] || 0); }, 0);
+  var tMitraSum = data.targetMitra.reduce(function(s, m) { return s + (m[7] || 0); }, 0);
   var sig = [
     data.periodDate,
-    data.gkpRegions.map(function(x) { return x.region + ':' + x.realKg + ':' + x.setaraRealKg; }).join(','),
-    data.jagungRegions.map(function(x) { return x.region + ':' + x.realKg; }).join(','),
-    data.gkpVendors.length,
-    data.targetMitra.length,
-    data.jpkVendors.length,
-    data.allPoRows.length,
+    data.gkpRegions.map(function(x) { return x.region + ':' + x.targetKg + ':' + x.realKg + ':' + x.setaraRealKg; }).join(','),
+    data.jagungRegions.map(function(x) { return x.region + ':' + x.targetKg + ':' + x.realKg; }).join(','),
+    data.gkpVendors.length + ':' + vGkpSum,
+    data.targetMitra.length + ':' + tMitraSum,
+    data.jpkVendors.length + ':' + vJpkSum,
+    data.allPoRows.length + ':' + poQty + ':' + poVal + ':' + poQc + ':' + poTms + ':' + poIn + ':' + poSisa + ':' + poDocs,
     data.berasKomNote,
     data.jagungNote
   ].join('|');
