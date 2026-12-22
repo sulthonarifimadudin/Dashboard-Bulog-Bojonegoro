@@ -74,13 +74,13 @@ function layout(content, currentData) {
       </nav>
       <div class="sidebar-guide">
         <span class="sidebar-guide-icon">${icon('database')}</span>
-        <strong>Sumber Lokal Excel</strong>
-        <p>Membaca file <code>LAPORAN PENGADAAN 2026</code> secara read-only.</p>
+        <strong>${apiPayload?.mode === 'gsheets_live' ? 'Google Sheets Live' : 'Sumber Lokal Excel'}</strong>
+        <p>${apiPayload?.mode === 'gsheets_live' ? 'Sinkron realtime dari <code>Master Data Pengadaan</code>.' : 'Fallback membaca <code>LAPORAN PENGADAAN 2026</code> lokal.'}</p>
       </div>
       <div class="sidebar-bottom">
         <span class="status-light" style="background:#22c55e"></span>
-        <div><strong>Divisi Pengadaan</strong><small>Mode snapshot lokal</small></div>
-        <span class="version">v1.0</span>
+        <div><strong>Divisi Pengadaan</strong><small>${apiPayload?.mode === 'gsheets_live' ? 'Mode realtime live' : 'Mode snapshot lokal'}</small></div>
+        <span class="version">v2.0</span>
       </div>
     </aside>
     <button class="drawer-overlay" data-action="menu" aria-label="Tutup navigasi"></button>
@@ -115,7 +115,7 @@ function layout(content, currentData) {
           </div>
         </section>
         ${currentData ? `<div class="sync-strip">
-          <div><span class="status-dot"></span><b>Excel Lokal · ${h(apiPayload?.sourceFile || 'pengadaan.xlsx')}</b><span class="separator">/</span><span>Tab: ${h((currentData.sourceSheets || []).join(', '))}</span></div>
+          <div><span class="status-dot"></span><b>${h(apiPayload?.mode === 'gsheets_live' ? 'LIVE · Google Sheets (Master Data Pengadaan)' : 'Excel Lokal · ' + (apiPayload?.sourceFile || 'pengadaan.xlsx'))}</b><span class="separator">/</span><span>${h(apiPayload?.sheetUpdatedLabel ? 'Sheet sync: ' + apiPayload.sheetUpdatedLabel : 'Tab: ' + (currentData.sourceSheets || []).join(', '))}</span></div>
           <div>${icon('clock')}<span>Periode s/d ${h(currentData.periodDate || '2026-12-22')}</span><span class="sync-full">Diperbarui ${h(date(apiPayload?.updatedAt, true))}</span></div>
         </div>` : ''}
         ${loadError ? `<div class="notice error">${icon('alert')}<div><strong>Gagal membaca data Pengadaan</strong><p>${h(loadError)}</p></div></div>` : ''}
@@ -123,7 +123,7 @@ function layout(content, currentData) {
       </main>
       <footer class="footer">
         <span>Divisi Pengadaan · Perum BULOG KC Bojonegoro</span>
-        <span>Sumber: LAPORAN PENGADAAN 2026 (Read-only)</span>
+        <span>Sumber: ${apiPayload?.mode === 'gsheets_live' ? 'Master Data Pengadaan (Google Sheets Live)' : 'LAPORAN PENGADAAN 2026 (Read-only)'}</span>
       </footer>
     </div>
   </div>`;

@@ -43,6 +43,7 @@ export function loadConfig(overrides = {}) {
     root: ROOT, isCloud, mode, port, interval, mapping, partners, optional,
     masterSheetId: env.GOOGLE_SHEET_MASTER_ID || '15LouxvUVojPX_j7t1HHFRe6M16IOkKVo2FhHnnP_Ekg',
     rebagSheetId: env.GOOGLE_SHEET_REBAG_ID || '1yUJGLmI-TeDt6tyBdulDEoKYGO6GSjiiq7DUu0MmOhw',
+    pengadaanMasterSheetId: env.GOOGLE_SHEET_PENGADAAN_MASTER_ID || '1cSh8elFljL4hqZPd1RkYq2JTjBy5m4yXRTYL43jV100',
     mapOptions:{tilesEnabled:env.MAP_TILES_ENABLED!=='false',tileUrl:'https://tile.openstreetmap.org/{z}/{x}/{y}.png'},
     locationCache: readOptional('locations.json', { locations: [] }).locations || [], warehouseRegistry: read('warehouses.json'),
     detailChecks: env.ENABLE_DETAIL_CHECKS !== 'false',

@@ -8,7 +8,7 @@ import { escapeCsv } from './etl/values.mjs';
 import { extractGoogle } from './adapters/google.mjs';
 import { extractAndTransformRebagLive } from './adapters/rebagLive.mjs';
 import { extractReprosesData } from './adapters/reprosesLive.mjs';
-import { extractPengadaanData } from './adapters/pengadaanLocal.mjs';
+import { extractPengadaanLive } from './adapters/pengadaanLive.mjs';
 import { transform } from './etl/transform.mjs';
 import { verifyPassword, createSessionToken, getSession, setSessionCookie, clearSessionCookie, readJsonBody, createDevToken, isDeveloperSession, setDevCookie, clearDevCookie } from './auth.mjs';
 
@@ -70,11 +70,12 @@ export function createRequestHandler(config, store, pipeline, getPort = () => co
     return fresh;
   };
   let pengadaanCache = { data: null, fetchedAt: 0 };
-  const loadPengadaan = (force = false) => {
-    if (!force && pengadaanCache.data && Date.now() - pengadaanCache.fetchedAt < 30000) {
+  const loadPengadaan = async (force = false) => {
+    const ttl = Math.max(5, config.autoSyncSeconds || 10) * 1000;
+    if (!force && pengadaanCache.data && Date.now() - pengadaanCache.fetchedAt < ttl) {
       return pengadaanCache.data;
     }
-    const fresh = extractPengadaanData(config);
+    const fresh = await extractPengadaanLive(config);
     pengadaanCache = { data: fresh, fetchedAt: Date.now() };
     return fresh;
   };
@@ -140,6 +141,7 @@ export function createRequestHandler(config, store, pipeline, getPort = () => co
         const trigger = req.method === 'GET' ? 'cron' : 'apps_script';
         rebagCache.at = 0;
         reprosesCache.fetchedAt = 0;
+        pengadaanCache.fetchedAt = 0;
         const result = await pipeline.run(trigger);
         json(200, { ok: true, trigger, ...result });
       } catch (e) {
@@ -418,12 +420,15 @@ export function createRequestHandler(config, store, pipeline, getPort = () => co
         try {
           const force = url.searchParams.get('refresh') === '1';
           const komoditi = url.searchParams.get('komoditi');
-          const data = loadPengadaan(force);
+          const data = await loadPengadaan(force);
           if (komoditi && data.commodities[komoditi]) {
             json(200, {
               ok: true,
               mode: data.mode,
               sourceFile: data.sourceFile,
+              sheetId: data.sheetId || null,
+              sheetUpdatedLabel: data.sheetUpdatedLabel || null,
+              fallbackReason: data.fallbackReason || null,
               updatedAt: data.updatedAt,
               periodDate: data.periodDate,
               sheetCount: data.sheetCount,
@@ -441,7 +446,7 @@ export function createRequestHandler(config, store, pipeline, getPort = () => co
       if (url.pathname === '/api/pengadaan.csv' && req.method === 'GET') {
         const komoditi = url.searchParams.get('komoditi') === 'jagung' ? 'jagung' : 'gabah-beras';
         const kind = url.searchParams.get('type') === 'transactions' ? 'transactions' : 'vendors';
-        const data = loadPengadaan(false);
+        const data = await loadPengadaan(false);
         const c = data.commodities[komoditi];
         if (kind === 'transactions') {
           const head = ['No', 'Mitra', 'Gudang/Wilayah', 'SKU', 'No PO', 'Tgl PO', 'Tgl Berlaku', 'Kuantum PO (kg)', 'Harga (Rp)', 'Total Nilai (Rp)', 'No LHPK', 'Tgl LHPK', 'Kuantum LHPK (kg)', 'TMS (kg)', 'No Inbound', 'Tgl Inbound', 'Kuantum IN (kg)', 'Sisa PO (kg)'];
