@@ -288,23 +288,9 @@ export function portalHomeView({ user, portal, summary = {}, isCloud = false, is
         <button type="button" class="portal-reset-btn" data-action="retry-portal">Muat Ulang Portal</button>
       </section>
       ` : isDefaultAllView ? `
-      <section class="portal-featured-stack" aria-label="Divisi dan Modul Aktif">
-        ${activeDivisions.map((div) => renderDivisionCard(div, true)).join('')}
+      <section class="portal-grid" aria-label="Daftar Semua Divisi">
+        ${visibleDivisions.map((div) => renderDivisionCard(div, false)).join('')}
       </section>
-
-      ${plannedDivisions.length ? `
-      <section class="portal-planned-section" aria-label="Divisi Dalam Pengembangan">
-        <div class="portal-section-bar">
-          <div class="portal-section-title">
-            <h3>Divisi Lainnya</h3>
-            <span class="portal-section-pill">${plannedDivisions.length} Divisi · Segera</span>
-          </div>
-          <button type="button" class="portal-collapse-btn" data-portal-toggle-planned aria-expanded="${showPlanned ? 'true' : 'false'}">
-            ${showPlanned ? 'Sembunyikan' : 'Tampilkan'} ${svg(showPlanned ? '<path d="m18 15-6-6-6 6"/>' : '<path d="m6 9 6 6 6-6"/>', 'p-ico xs')}
-          </button>
-        </div>
-        ${showPlanned ? `<div class="portal-grid">${plannedDivisions.map((div) => renderDivisionCard(div, false)).join('')}</div>` : ''}
-      </section>` : ''}
       ` : `
       <div class="portal-filter-status">
         <span>Menampilkan <b>${visibleDivisions.length}</b> divisi (${visibleDivisions.reduce((acc, d) => acc + (d.processes?.length || 0), 0)} modul)</span>
