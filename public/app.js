@@ -335,7 +335,7 @@ function render() {
   if (!authState.authenticated) {
     document.body.classList.remove('presentation-mode');
     app.innerHTML = loginView({ username: authState.loginUser, error: authState.loginError, busy: authState.loginBusy, showHint: authState.showHint }, h);
-    document.title = 'Masuk · Portal BULOG';
+    document.title = 'Masuk · Dashboard BULOG Bojonegoro';
     if (activeId) { const el = document.getElementById(activeId); if (el) el.focus({ preventScroll: true }); }
     return;
   }
@@ -343,7 +343,7 @@ function render() {
   if (kind === 'home') {
     document.body.classList.remove('presentation-mode');
     app.innerHTML = portalHomeView({ user: authState.user, portal: portalData, summary: portalSummary, isCloud: portalIsCloud, isDeveloper: authState.isDeveloper, loading: portalLoading, error: portalError, search: portalSearch, divisionFilter: portalDivision, statusFilter: portalStatus, showPlanned: portalShowPlanned }, h);
-    document.title = 'Menu Utama · Portal BULOG';
+    document.title = 'Menu Utama · Dashboard BULOG Bojonegoro';
     if (activeId) { const el = document.getElementById(activeId); if (el) { el.focus({ preventScroll: true }); if (selection !== null && el.type === 'search') el.setSelectionRange(selection, selection); } }
     return;
   }
@@ -355,12 +355,12 @@ function render() {
     document.body.classList.remove('presentation-mode');
     if (!authState.isDeveloper) {
       app.innerHTML = devUnlockView({ error: authState.devPinError, busy: authState.devPinBusy, user: authState.user });
-      document.title = 'Verifikasi Developer · Portal BULOG';
+      document.title = 'Verifikasi Developer · Dashboard BULOG Bojonegoro';
       if (activeId) document.getElementById(activeId)?.focus({ preventScroll: true });
       return;
     }
     app.innerHTML = devAuditView({ auditData: devAuditData, loading: devAuditLoading, error: devAuditError, state, helpers: { syncButton, action, isChecking, sheetCheck } });
-    document.title = 'Konsol Developer · Portal BULOG';
+    document.title = 'Konsol Developer · Dashboard BULOG Bojonegoro';
     return;
   }
   if (kind === 'reproses') {
@@ -374,7 +374,7 @@ function render() {
       user: authState.user,
       isCloud: Boolean(reprosesIsCloud || payload?.connection?.isCloud)
     });
-    document.title = 'Reproses Beras 2026 · Portal BULOG';
+    document.title = 'Reproses Beras 2026 · Dashboard BULOG Bojonegoro';
     if (activeId) { const replacement = document.getElementById(activeId); if (replacement) { replacement.focus({ preventScroll: true }); if (selection !== null && replacement.type === 'search') replacement.setSelectionRange(selection, selection); } }
     return;
   }
@@ -397,7 +397,7 @@ function render() {
     else if (kind === 'peta') { title = 'Peta lokasi'; content = header('SEBARAN OPERASIONAL', 'Peta mitra & gudang', 'Semua lokasi dari sumber dalam satu peta. Klik titik untuk detail atau kontak.', syncButton()) + mapOverview(d(), state); }
     else if (kind === 'lokasi') { const p = d().profiles.find(p => p.id === page.split('/')[1]); title = 'Profil lokasi'; content = `<a class="back-link" href="#/peta">${icon('back')} Kembali ke peta</a>` + header('DIREKTORI LOKASI', p?.name || 'Lokasi tidak ditemukan', 'Profil tambahan tidak masuk hitungan KPI 41 mitra.') + profilePanel(p, 'extra:' + p?.id); }
     else { content = overview(); title = 'Dashboard'; }
-    app.innerHTML = layout(content, title); document.title = `${title} · GKP Monitor`;
+    app.innerHTML = layout(content, title); document.title = `${title} · Dashboard BULOG Bojonegoro`;
   }
   if (d() && authState.authenticated && route().split('/')[0] !== 'home') mountMaps(d(), { ...(payload.mapOptions || {}), unit: state.unit });
   if (activeId) { const replacement = document.getElementById(activeId); if (replacement) { replacement.focus({ preventScroll: true }); if (selection !== null && replacement.type === 'search') replacement.setSelectionRange(selection, selection); } }

@@ -148,7 +148,7 @@ function render() {
 
   const modalHtml = rebagPayload ? rebagDetailModalView(rebagPayload, state, state.unit) : '';
   app.innerHTML = layout(content, 'Monitoring Rebagging') + modalHtml;
-  document.title = 'Monitoring Rebagging · Portal BULOG';
+  document.title = 'Rebagging · Dashboard BULOG Bojonegoro';
   if (activeId) {
     const replacement = document.getElementById(activeId);
     if (replacement) {

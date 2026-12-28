@@ -1222,3 +1222,38 @@ html[data-theme="dark"] .rebag-row-hint{color:#7cb3f8}
   .main-shell::before,.portal-shell::before{display:none!important}
   .main-shell .panel,.main-shell .kpi,.main-shell .sync-strip{background:#fff!important;backdrop-filter:none!important}
 }
+
+/* Global Responsive & Dark Mode Polish (Anti-Terpotong di Semua Device) */
+html,body{overflow-x:clip;max-width:100%}
+.main-shell,.portal-shell,.panel,.kpi,.pgd-kpi{min-width:0}
+.breadcrumb{min-width:0}
+.breadcrumb b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.topbar .btn.ghost{color:#4a6684;border-color:transparent}
+.topbar .btn.ghost:hover{background:#eef4fc;color:#184e8e}
+html[data-theme="dark"] .mobile-menu .icon{color:#93c5fd}
+@media(max-width:900px){
+  .page-heading{flex-direction:column;align-items:flex-start;gap:14px}
+  .heading-actions{width:100%;margin-left:0;flex-wrap:wrap;justify-content:flex-start}
+}
+@media(max-width:760px){
+  .topbar{padding:0 14px;gap:10px}
+  .topbar-right{gap:8px;flex-shrink:0}
+  .print-top-btn,.year-badge{display:none!important}
+  .local-badge{padding:4px 7px;font-size:8.5px}
+  .topbar-right .btn.small.ghost{padding:6px 8px;min-height:32px}
+  .sync-strip{flex-direction:column;align-items:flex-start;gap:8px}
+  .sync-full{border-left:0;padding-left:0}
+  .toolbar-filters-row{flex-wrap:wrap;gap:8px}
+  .filter-group{flex:1 1 160px;min-width:0}
+  .filter-group select{width:100%;min-width:0}
+}
+@media(max-width:480px){
+  main{padding:18px 12px}
+  .topbar{padding:0 12px}
+  .local-badge{display:none}
+  .page-heading h1{font-size:21px;letter-spacing:-.5px}
+  .panel-heading{padding:14px 14px 10px;flex-wrap:wrap}
+  .table-toolbar{padding:0 14px 14px}
+  .table-bottom{padding:12px 14px}
+  .portal-topbar-inner,.portal-main,.portal-footer-inner{padding-left:14px;padding-right:14px}
+}

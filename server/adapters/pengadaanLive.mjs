@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { parseCsv } from './csv.mjs';
 import { extractPengadaanData } from './pengadaanLocal.mjs';
 
-const DEFAULT_PENGADAAN_MASTER_ID = '1cSh8elFljL4hqZPd1RkYq2JTjBy5m4yXRTYL43jV100';
+const DEFAULT_PENGADAAN_MASTER_ID = '1gkO-xB_n_QQRyMBJN6Jtlfc6ggKn7fP5s5lb3kjZVY0';
 const MONTH_LABELS = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
 
 function parseIdNum(val) {

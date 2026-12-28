@@ -1,4 +1,4 @@
-import { h, icon, date, getTheme, applyTheme, toggleTheme } from './lib.js';
+import { h, icon, date, getTheme, applyTheme, toggleTheme, themeToggleButton } from './lib.js';
 import { pengadaanDashboardView } from './views-pengadaan.js';
 import { loginView } from './portal.js';
 
@@ -72,14 +72,9 @@ function layout(content, currentData) {
         ${navTab('targets', activeCommodity === 'jagung' ? 'Kelompok / Polres' : 'Target Mitra Pangan', 'chart')}
         ${navTab('transactions', 'Transaksi ERP (PO)', 'file', currentData?.summary?.poCount || '')}
       </nav>
-      <div class="sidebar-guide">
-        <span class="sidebar-guide-icon">${icon('database')}</span>
-        <strong>${apiPayload?.mode === 'gsheets_live' ? 'Google Sheets Live' : 'Sumber Lokal Excel'}</strong>
-        <p>${apiPayload?.mode === 'gsheets_live' ? 'Sinkron realtime dari <code>Master Data Pengadaan</code>.' : 'Fallback membaca <code>LAPORAN PENGADAAN 2026</code> lokal.'}</p>
-      </div>
-      <div class="sidebar-bottom">
+      <div class="sidebar-bottom" style="margin-top:auto">
         <span class="status-light" style="background:#22c55e"></span>
-        <div><strong>Divisi Pengadaan</strong><small>${apiPayload?.mode === 'gsheets_live' ? 'Mode realtime live' : 'Mode snapshot lokal'}</small></div>
+        <div><strong>Divisi Pengadaan</strong><small>BULOG KC Bojonegoro</small></div>
         <span class="version">v2.0</span>
       </div>
     </aside>
@@ -93,9 +88,9 @@ function layout(content, currentData) {
           <b>${h(title)}</b>
         </div>
         <div class="topbar-right">
-          <button class="icon-btn theme-toggle" data-action="toggle-theme" title="${theme === 'dark' ? 'Mode Terang' : 'Mode Gelap'}" aria-label="Ganti tema">${icon(theme === 'dark' ? 'sun' : 'moon')}</button>
+          ${themeToggleButton('theme-toggle-btn dash-theme-btn')}
           <button class="btn small print-top-btn" data-action="print">${icon('printer')} Cetak / PDF</button>
-          <span class="local-badge">${icon('database')} PENGADAAN</span>
+          <span class="local-badge">${icon('terminal')} ${apiPayload?.mode === 'gsheets_live' ? 'LIVE' : 'LOCAL'}</span>
           <span class="year-badge">2026</span>
           <span class="avatar" title="${h(authState.user?.name || 'Pengguna')}">${h(initials)}</span>
           <button class="btn small ghost" data-action="logout">${icon('x')} Keluar</button>
@@ -115,15 +110,15 @@ function layout(content, currentData) {
           </div>
         </section>
         ${currentData ? `<div class="sync-strip">
-          <div><span class="status-dot"></span><b>${h(apiPayload?.mode === 'gsheets_live' ? 'LIVE · Google Sheets (Master Data Pengadaan)' : 'Excel Lokal · ' + (apiPayload?.sourceFile || 'pengadaan.xlsx'))}</b><span class="separator">/</span><span>${h(apiPayload?.sheetUpdatedLabel ? 'Sheet sync: ' + apiPayload.sheetUpdatedLabel : 'Tab: ' + (currentData.sourceSheets || []).join(', '))}</span></div>
-          <div>${icon('clock')}<span>Periode s/d ${h(currentData.periodDate || '2026-12-22')}</span><span class="sync-full">Diperbarui ${h(date(apiPayload?.updatedAt, true))}</span></div>
+          <div><span class="status-dot"></span><b>Pemantauan Realtime Aktif</b><span class="separator">/</span><span>${h(apiPayload?.sheetUpdatedLabel ? 'Pembaruan data: ' + apiPayload.sheetUpdatedLabel : 'Periode s/d ' + (currentData.periodDate || '2026-12-22'))}</span></div>
+          <div>${icon('clock')}<span>Periode s/d ${h(currentData.periodDate || '2026-12-22')}</span><span class="sync-full">Dimuat ${h(date(apiPayload?.updatedAt, true))}</span></div>
         </div>` : ''}
         ${loadError ? `<div class="notice error">${icon('alert')}<div><strong>Gagal membaca data Pengadaan</strong><p>${h(loadError)}</p></div></div>` : ''}
         ${content}
       </main>
       <footer class="footer">
         <span>Divisi Pengadaan · Perum BULOG KC Bojonegoro</span>
-        <span>Sumber: ${apiPayload?.mode === 'gsheets_live' ? 'Master Data Pengadaan (Google Sheets Live)' : 'LAPORAN PENGADAAN 2026 (Read-only)'}</span>
+        <span>Dashboard Monitoring Pengadaan 2026</span>
       </footer>
     </div>
   </div>`;
@@ -140,7 +135,7 @@ function render() {
   }
   if (!authState.authenticated) {
     app.innerHTML = loginView({ username: authState.loginUser, error: authState.loginError, busy: authState.loginBusy, showHint: authState.showHint }, h);
-    document.title = 'Masuk · Portal BULOG';
+    document.title = 'Masuk · Dashboard BULOG Bojonegoro';
     return;
   }
 
@@ -150,7 +145,7 @@ function render() {
     : pengadaanDashboardView(currentData, state, state.unit);
 
   app.innerHTML = layout(body, currentData);
-  document.title = `${currentData?.title || 'Pengadaan'} · Portal BULOG`;
+  document.title = `${currentData?.title || 'Pengadaan'} · Dashboard BULOG Bojonegoro`;
 
   if (activeId) {
     const el = document.getElementById(activeId);
@@ -179,20 +174,32 @@ async function checkAuth() {
   }
 }
 
-async function loadData(force = false) {
-  isLoading = true;
-  loadError = '';
-  render();
+async function loadData(force = false, silent = false) {
+  if (silent && (isLoading || document.hidden)) return;
+  if (!silent) {
+    isLoading = true;
+    loadError = '';
+    render();
+  }
   try {
     const res = await fetch(`/api/pengadaan?komoditi=${encodeURIComponent(activeCommodity)}${force ? '&refresh=1' : ''}`, { cache: 'no-store' });
     const json = await res.json();
     if (!res.ok || !json.ok) throw new Error(json.error || 'Gagal memuat data Pengadaan.');
+    const changed = !apiPayload
+      || json.sheetUpdatedLabel !== apiPayload.sheetUpdatedLabel
+      || json.periodDate !== apiPayload.periodDate
+      || json.mode !== apiPayload.mode
+      || json.data?.summary?.realizedKg !== apiPayload.data?.summary?.realizedKg
+      || json.data?.summary?.txCount !== apiPayload.data?.summary?.txCount;
     apiPayload = json;
+    if (silent && changed) render();
   } catch (e) {
-    loadError = e.message;
+    if (!silent) loadError = e.message;
   } finally {
-    isLoading = false;
-    render();
+    if (!silent) {
+      isLoading = false;
+      render();
+    }
   }
 }
 
@@ -201,7 +208,7 @@ app.addEventListener('click', async ev => {
   if (!btn) return;
   const action = btn.dataset.action;
   if (action === 'menu') {
-    document.body.classList.toggle('nav-open');
+    document.body.classList.toggle('menu-open');
     return;
   }
   if (action === 'toggle-theme') {
@@ -221,7 +228,7 @@ app.addEventListener('click', async ev => {
   }
   if (action === 'pgd-tab') {
     state.tab = btn.dataset.tab || 'overview';
-    document.body.classList.remove('nav-open');
+    document.body.classList.remove('menu-open');
     render();
     return;
   }
@@ -297,4 +304,18 @@ app.addEventListener('submit', async ev => {
 });
 
 checkAuth();
+
+// Auto-refresh realtime tiap 30 detik (jeda saat tab tersembunyi atau sedang mengetik)
+setInterval(() => {
+  if (!authState.authenticated || document.hidden || isLoading) return;
+  const activeTag = document.activeElement?.tagName;
+  if (activeTag === 'INPUT' || activeTag === 'SELECT') return;
+  loadData(false, true);
+}, 30000);
+
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && authState.authenticated && !isLoading) {
+    loadData(false, true);
+  }
+});
 
