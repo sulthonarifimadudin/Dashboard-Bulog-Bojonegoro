@@ -359,10 +359,77 @@ export function createRequestHandler(config, store, pipeline, getPort = () => co
           reprosesAudit = { status: 'error', error: e.message };
         }
 
+        let pengadaanAudit = { status: 'unavailable', error: null };
+        try {
+          const pData = await loadPengadaan(refresh);
+          const gkp = pData?.commodities?.['gabah-beras'] || {};
+          const jpk = pData?.commodities?.jagung || {};
+          const missingPoDates = [...(gkp.transactions || []), ...(jpk.transactions || [])].filter(t => !t.poDate && !t.inDate).length;
+          pengadaanAudit = {
+            status: pData?.mode === 'gsheets_live' && !pData?.fallbackReason ? 'ok' : 'warning',
+            error: pData?.fallbackReason || null,
+            mode: pData?.mode || '-',
+            sheetId: pData?.sheetId || config.pengadaanMasterSheetId,
+            sheetUpdatedLabel: pData?.sheetUpdatedLabel || null,
+            updatedAt: pData?.updatedAt || new Date().toISOString(),
+            periodDate: pData?.periodDate || null,
+            sheetCount: pData?.sheetCount || 0,
+            gkp: {
+              regionsCount: (gkp.regions || []).length,
+              vendorCount: gkp.summary?.vendorCount || 0,
+              targetMitraCount: (gkp.targets || []).length,
+              txCount: gkp.summary?.txCount || 0,
+              targetKg: gkp.summary?.targetKg || 0,
+              realizedKg: gkp.summary?.realizedKg || 0
+            },
+            jagung: {
+              regionsCount: (jpk.regions || []).length,
+              vendorCount: jpk.summary?.vendorCount || 0,
+              txCount: jpk.summary?.txCount || 0,
+              targetKg: jpk.summary?.targetKg || 0,
+              realizedKg: jpk.summary?.realizedKg || 0
+            },
+            missingDateTxCount: missingPoDates
+          };
+        } catch (e) {
+          pengadaanAudit = { status: 'error', error: e.message, sheetId: config.pengadaanMasterSheetId };
+        }
+
+        const latestRun = gkpStatus?.latest || null;
+        const etlHealthy = Boolean(gkpDataset) && latestRun?.status !== 'failed' && !gkpStatus?.stale;
+        const dataQualityHealthy =
+          Boolean(gkpDataset) &&
+          (gkpDataset?.unresolved?.length || 0) === 0 &&
+          rebagAudit.status === 'ok' &&
+          (rebagAudit.unmappedCount || 0) === 0 &&
+          reprosesAudit.status === 'ok' &&
+          (reprosesAudit.issueCount || 0) === 0 &&
+          pengadaanAudit.status === 'ok' &&
+          (pengadaanAudit.gkp?.regionsCount || 0) === 3 &&
+          (pengadaanAudit.jagung?.regionsCount || 0) === 3;
+        const realtimeConnected =
+          (config.mode === 'gsheets_live' || config.mode === 'google_sheets') &&
+          rebagAudit.status === 'ok' &&
+          reprosesAudit.status === 'ok' &&
+          pengadaanAudit.status === 'ok' &&
+          pengadaanAudit.mode === 'gsheets_live';
+
         json(200, {
           ok: true,
+          checkedAt: new Date().toISOString(),
           isCloud: Boolean(config.isCloud),
           mode: config.mode,
+          autoSyncSeconds: config.autoSyncSeconds,
+          health: {
+            etlHealthy,
+            dataQualityHealthy,
+            realtimeConnected,
+            latestRunStatus: latestRun?.status || null,
+            latestRunAt: latestRun?.finished_at || latestRun?.started_at || null,
+            masterOperasiSheetId: config.masterSheetId,
+            masterPengadaanSheetId: config.pengadaanMasterSheetId,
+            rebagSheetId: config.rebagSheetId
+          },
           divisions: {
             operasi: {
               name: 'Divisi Operasi',
@@ -381,6 +448,12 @@ export function createRequestHandler(config, store, pipeline, getPort = () => co
                 },
                 rebag: rebagAudit,
                 reproses: reprosesAudit
+              }
+            },
+            pengadaan: {
+              name: 'Divisi Pengadaan',
+              processes: {
+                pengadaan: pengadaanAudit
               }
             }
           }

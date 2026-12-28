@@ -161,9 +161,84 @@ function renderReprosesSection(reproses) {
   </section>`;
 }
 
+function renderPengadaanSection(pgd, auditData) {
+  const ok = pgd?.status === 'ok';
+  const warn = pgd?.status === 'warning';
+  const gkp = pgd?.gkp || {};
+  const jpk = pgd?.jagung || {};
+  const tone = ok ? 'green' : warn ? 'amber' : 'red';
+  const label = ok ? 'Terhubung · Google Sheets Live' : warn ? 'Fallback Lokal' : 'Gagal Terhubung';
+
+  return `
+  <section class="dev-process-block">
+    <div class="dev-process-head">
+      <div>
+        <span class="dev-proc-kicker">PROSES 4 · DIVISI PENGADAAN</span>
+        <h3>Pengadaan Gabah/Beras &amp; Jagung 2026</h3>
+      </div>
+      ${badge(label, tone)}
+    </div>
+    ${pgd?.status && pgd.status !== 'error' ? `
+    <div class="quality-stats">
+      <div>${icon('wheat')}<strong>${number(gkp.vendorCount || 0)}</strong><span>Vendor Gabah/Beras (${number(gkp.txCount || 0)} PO)</span></div>
+      <div>${icon('leaf')}<strong>${number(jpk.vendorCount || 0)}</strong><span>Vendor Jagung (${number(jpk.txCount || 0)} PO)</span></div>
+      <div>${icon('check')}<strong>${gkp.regionsCount || 0}/3 · ${jpk.regionsCount || 0}/3</strong><span>Wilayah terbaca (GKP · JPK)</span></div>
+      <div>${icon('clock')}<strong>${pgd.sheetCount || 6} Tab</strong><span>Sync: ${h(pgd.sheetUpdatedLabel || date(pgd.updatedAt, true))}</span></div>
+    </div>
+    ${warn && pgd.error ? `<div class="notice error">${icon('alert')}<div><strong>Fallback ke Excel Lokal aktif</strong><p>${h(pgd.error)}</p></div></div>` : ''}
+    <section class="panel">
+      <div class="panel-heading"><div><h2>Sumber &amp; Koneksi Realtime Pengadaan</h2><p>Periode data: ${h(pgd.periodDate || '-')} · TTL cache backend: ${auditData?.autoSyncSeconds || 10} detik · Auto-refresh browser: 30 detik</p></div></div>
+      <div class="table-scroll"><table><thead><tr><th>Peran</th><th>Spreadsheet ID / Tab</th><th>Status</th></tr></thead><tbody>
+        <tr><td><b>Master Data Pengadaan</b></td><td class="source-ref">${h(pgd.sheetId || '-')} · 6 Tab Master</td><td>${badge(ok ? 'Live Read-only' : 'Fallback Lokal', ok ? 'green' : 'amber')}</td></tr>
+        <tr><td><b>Cakupan Tab Master</b></td><td class="source-ref">Master Ringkasan Wilayah, Master Tren Bulanan, Master Vendor GKP, Master Target Mitra, Master Vendor Jagung, Master Transaksi PO</td><td>${badge(`${pgd.sheetCount || 6} Tab Aktif`, 'green')}</td></tr>
+        <tr><td><b>Kelengkapan Tanggal PO/Inbound</b></td><td class="source-ref">${number(pgd.missingDateTxCount || 0)} baris tanpa tanggal PO/Inbound</td><td>${badge((pgd.missingDateTxCount || 0) === 0 ? 'Lengkap' : 'Perlu tinjau', (pgd.missingDateTxCount || 0) === 0 ? 'green' : 'amber')}</td></tr>
+      </tbody></table></div>
+    </section>
+    ` : `<div class="notice error">${icon('alert')}<div><strong>Gagal memuat audit Pengadaan</strong><p>${h(pgd?.error || 'Data belum tersedia.')}</p></div></div>`}
+  </section>`;
+}
+
+function renderHealthOverview(auditData) {
+  const hlt = auditData?.health || {};
+  const op = auditData?.divisions?.operasi?.processes || {};
+  const pgd = auditData?.divisions?.pengadaan?.processes?.pengadaan;
+  const activeOk = [op.gkp?.status === 'ok', op.rebag?.status === 'ok', op.reproses?.status === 'ok', pgd?.status === 'ok'].filter(Boolean).length;
+  const gkpIssues = op.gkp?.dataset?.issues?.filter(i => ['warning', 'error'].includes(i.severity)).length || 0;
+  const totalIssues = gkpIssues + (op.rebag?.unmappedCount || 0) + (op.reproses?.issueCount || 0) + (pgd?.missingDateTxCount || 0);
+
+  return `
+  <section class="quality-stats" style="margin-bottom:20px">
+    <div>
+      ${icon('refresh')}
+      <strong>${hlt.etlHealthy ? 'Sehat' : 'Perlu Cek'}</strong>
+      <span>Status ETL GKP (${h(hlt.latestRunStatus || '—')})</span>
+      <small class="block muted" style="margin-top:4px">${hlt.latestRunAt ? 'Sync: ' + h(date(hlt.latestRunAt, true)) : 'Belum ada riwayat run'}</small>
+    </div>
+    <div>
+      ${icon('check')}
+      <strong>${hlt.dataQualityHealthy ? 'Sehat' : 'Ada Catatan'}</strong>
+      <span>Kualitas Data Lintas Divisi (${totalIssues} catatan)</span>
+      <small class="block muted" style="margin-top:4px">GKP: ${gkpIssues} · Rebag: ${op.rebag?.unmappedCount || 0} unmapped · Reproses: ${op.reproses?.issueCount || 0}</small>
+    </div>
+    <div>
+      ${icon('link')}
+      <strong>${hlt.realtimeConnected ? 'Realtime Live' : 'Parsial / Lokal'}</strong>
+      <span>Koneksi Google Sheets (${h(auditData?.mode || '-')})</span>
+      <small class="block muted" style="margin-top:4px">Cache TTL ${auditData?.autoSyncSeconds || 10} dtk · Cek: ${h(date(auditData?.checkedAt, true))}</small>
+    </div>
+    <div>
+      ${icon('database')}
+      <strong>${activeOk} / 4</strong>
+      <span>Proses Aktif Tersambung</span>
+      <small class="block muted" style="margin-top:4px">Operasi (Master Operasi) · Pengadaan (Master Pengadaan)</small>
+    </div>
+  </section>`;
+}
+
 export function devAuditView({ auditData, loading, error, state, helpers }) {
   const procFilter = state.devProcFilter || 'all';
   const op = auditData?.divisions?.operasi?.processes || {};
+  const pgd = auditData?.divisions?.pengadaan?.processes?.pengadaan;
   return `
   <div class="portal-shell">
     <header class="portal-topbar">
@@ -173,7 +248,7 @@ export function devAuditView({ auditData, loading, error, state, helpers }) {
           <div class="portal-brand-sep"></div>
           <div>
             <div class="portal-kicker">KONSOL DEVELOPER · INTERNAL</div>
-            <h1>Kualitas Data &amp; Sumber Lintas Divisi</h1>
+            <h1>Kesehatan ETL, Kualitas Data &amp; Koneksi Realtime</h1>
           </div>
         </div>
         <div class="portal-userbar">
@@ -184,16 +259,18 @@ export function devAuditView({ auditData, loading, error, state, helpers }) {
       </div>
     </header>
     <main class="portal-main">
+      ${auditData ? renderHealthOverview(auditData) : ''}
       <section class="dev-console-toolbar">
         <div>
-          <h2>Divisi Operasi</h2>
-          <p>Dikelompokkan per proses agar kualitas data &amp; koneksi sumber mudah dipantau dalam satu tempat.</p>
+          <h2>Monitoring Lintas Divisi</h2>
+          <p>Pantau kesehatan ETL, kelengkapan kualitas data, dan status koneksi realtime untuk Divisi Operasi &amp; Divisi Pengadaan.</p>
         </div>
         <div class="portal-pills" role="tablist">
-          <button type="button" class="portal-pill ${procFilter === 'all' ? 'active' : ''}" data-action="dev-proc-filter" data-proc="all">Semua Proses (3)</button>
+          <button type="button" class="portal-pill ${procFilter === 'all' ? 'active' : ''}" data-action="dev-proc-filter" data-proc="all">Semua (4)</button>
           <button type="button" class="portal-pill ${procFilter === 'gkp' ? 'active' : ''}" data-action="dev-proc-filter" data-proc="gkp">Pengolahan GKP</button>
           <button type="button" class="portal-pill ${procFilter === 'rebag' ? 'active' : ''}" data-action="dev-proc-filter" data-proc="rebag">Rebagging</button>
           <button type="button" class="portal-pill ${procFilter === 'reproses' ? 'active' : ''}" data-action="dev-proc-filter" data-proc="reproses">Reproses</button>
+          <button type="button" class="portal-pill ${procFilter === 'pengadaan' ? 'active' : ''}" data-action="dev-proc-filter" data-proc="pengadaan">Pengadaan</button>
         </div>
       </section>
 
@@ -203,6 +280,7 @@ export function devAuditView({ auditData, loading, error, state, helpers }) {
         ${procFilter === 'all' || procFilter === 'gkp' ? renderGkpSection(op.gkp, state, helpers) : ''}
         ${procFilter === 'all' || procFilter === 'rebag' ? renderRebagSection(op.rebag) : ''}
         ${procFilter === 'all' || procFilter === 'reproses' ? renderReprosesSection(op.reproses) : ''}
+        ${procFilter === 'all' || procFilter === 'pengadaan' ? renderPengadaanSection(pgd, auditData) : ''}
       </div>`}
     </main>
   </div>`;
