@@ -473,7 +473,7 @@ function mapView(data, state) {
 
 export function pppDashboardView(data, state, unit) {
   if (!data) {
-    return empty('Data SPHP Beras belum dimuat', 'Klik Muat Ulang untuk mencoba kembali.');
+    return empty('Data Beras SPHP belum dimuat', 'Klik Muat Ulang untuk mencoba kembali.');
   }
   if (state.tab === 'trends') return trendsView(data, state, unit);
   if (state.tab === 'ranking') return rankingView(data, state, unit);

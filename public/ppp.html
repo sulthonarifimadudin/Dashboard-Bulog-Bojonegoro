@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0e7490">
-  <meta name="description" content="Dashboard Monitoring Divisi PPP · Penyaluran SPHP Beras BULOG KC Bojonegoro.">
-  <title>Penyaluran SPHP · Dashboard BULOG Bojonegoro</title>
+  <meta name="description" content="Dashboard Monitoring Divisi PPP · Penyaluran Beras SPHP BULOG KC Bojonegoro.">
+  <title>Penyaluran Beras SPHP · Dashboard BULOG Bojonegoro</title>
   <link rel="icon" type="image/x-icon" href="/favicon.ico?v=bulog">
   <link rel="shortcut icon" type="image/x-icon" href="/favicon.ico?v=bulog">
   <link rel="stylesheet" href="/styles.css">
@@ -443,19 +443,36 @@
     }
     .ppp-pin {
       position: absolute;
-      width: 14px;
-      height: 14px;
-      margin: -7px 0 0 -7px;
-      border-radius: 50%;
+      min-width: 18px;
+      height: 18px;
+      transform: translate(-50%, -50%);
+      border-radius: 999px;
       border: 2px solid #fff;
       background: #0e7490;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+      color: #fff;
+      font-size: 9px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
       cursor: pointer;
-      padding: 0;
+      pointer-events: auto;
+      padding: 0 4px;
+      z-index: 4;
+      transition: transform .12s ease, box-shadow .12s ease;
     }
+    .ppp-pin:hover { transform: translate(-50%, -50%) scale(1.25); z-index: 6; }
     .ppp-pin.pasar { background: #0284c7; }
-    .ppp-pin.risk { background: #dc2626; width: 16px; height: 16px; margin: -8px 0 0 -8px; }
-    .ppp-pin.selected { transform: scale(1.45); z-index: 5; outline: 2px solid #f59e0b; }
+    .ppp-pin.cluster { min-width: 24px; height: 24px; font-size: 10px; background: #0f766e; }
+    .ppp-pin.risk { background: #dc2626; min-width: 20px; height: 20px; }
+    .ppp-pin.selected { transform: translate(-50%, -50%) scale(1.35); z-index: 7; outline: 2.5px solid #f59e0b; }
+    .ppp-map-box .map-popup h3 { margin: 6px 0 2px; font-size: 13.5px; color: #164e63; }
+    .ppp-map-box .map-popup small { color: #4d7484; font-size: 10.5px; display: block; }
+    .ppp-map-box .popup-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; padding-top: 8px; border-top: 1px solid #e6f6fa; }
+    .ppp-map-box .popup-metrics span { display: block; font-size: 10px; color: #527a8a; }
+    .ppp-map-box .popup-metrics b { font-size: 12.5px; color: #164e63; }
+    .ppp-popup-item { padding: 8px 0; border-bottom: 1px solid #e6f6fa; }
+    .ppp-popup-item:last-child { border-bottom: 0; padding-bottom: 0; }
 
     /* Dark Mode Overrides untuk Divisi PPP (Cyan Gelap Elegan) */
     html[data-theme="dark"] body.ppp-theme {
@@ -577,6 +594,13 @@
     html[data-theme="dark"] body.ppp-theme .ppp-reg-col:hover,
     html[data-theme="dark"] body.ppp-theme .ppp-reg-data-row:hover { background: rgba(34, 211, 238, 0.08); }
     html[data-theme="dark"] body.ppp-theme .ppp-map-box { background: #08181f; border-top-color: #164252; }
+    html[data-theme="dark"] body.ppp-theme .ppp-map-box .map-popup { background: #0b1f28; border-color: #164252; color: #cffafe; }
+    html[data-theme="dark"] body.ppp-theme .ppp-map-box .map-popup h3,
+    html[data-theme="dark"] body.ppp-theme .ppp-map-box .popup-metrics b { color: #cffafe; }
+    html[data-theme="dark"] body.ppp-theme .ppp-map-box .map-popup small,
+    html[data-theme="dark"] body.ppp-theme .ppp-map-box .popup-metrics span { color: #7db4c4; }
+    html[data-theme="dark"] body.ppp-theme .ppp-map-box .popup-metrics,
+    html[data-theme="dark"] body.ppp-theme .ppp-popup-item { border-color: #164252; }
     html[data-theme="dark"] body.ppp-theme .map-controls button { background: #0d2a36; border-color: #184a5c; color: #cffafe; }
     html[data-theme="dark"] body.ppp-theme .map-count { background: rgba(11, 31, 40, 0.92); color: #67e8f9; border-color: #164252; }
     html[data-theme="dark"] body.ppp-theme .checkbox-label input { accent-color: #06b6d4; }
@@ -627,7 +651,7 @@
     <div class="boot">
       <div class="boot-mark" style="background:#0e7490">PPP</div>
       <h1>Menyiapkan Dashboard Divisi PPP</h1>
-      <p>Memuat data penyaluran SPHP Beras 2026…</p>
+      <p>Memuat data penyaluran Beras SPHP 2026…</p>
       <span class="spinner"></span>
     </div>
   </div>

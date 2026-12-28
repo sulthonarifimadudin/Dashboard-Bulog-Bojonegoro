@@ -48,7 +48,7 @@ function layout(content, d) {
       </a>
       <div class="workspace">
         <span class="workspace-mark">P</span>
-        <div><b>Divisi PPP</b><small>Penyaluran SPHP Beras</small></div>
+        <div><b>Divisi PPP</b><small>Penyaluran Beras SPHP</small></div>
         <span class="workspace-dot"></span>
       </div>
       <div class="nav-caption">PORTAL &amp; MENU SPHP</div>
@@ -73,7 +73,7 @@ function layout(content, d) {
           <button class="icon-btn mobile-menu" data-action="menu" aria-label="Menu">${icon('menu')}</button>
           <a href="/#/home" class="btn small ghost">Portal</a>
           ${icon('chevron')}
-          <b>Penyaluran SPHP Beras</b>
+          <b>Penyaluran Beras SPHP</b>
         </div>
         <div class="topbar-right">
           ${themeToggleButton('theme-toggle-btn dash-theme-btn')}
@@ -88,7 +88,7 @@ function layout(content, d) {
         <section class="page-heading">
           <div>
             <div class="eyebrow">DIVISI PPP · STABILISASI PASOKAN &amp; HARGA PANGAN</div>
-            <h1>Monitoring Penyaluran SPHP Beras 2026</h1>
+            <h1>Monitoring Penyaluran Beras SPHP 2026</h1>
             <p>Pemantauan realisasi per kabupaten, saluran penjualan, tren harian/bulanan, peringkat pelanggan, manajemen resiko, dan peta persebaran.</p>
           </div>
           <div class="heading-actions">
@@ -105,7 +105,7 @@ function layout(content, d) {
       </main>
       <footer class="footer">
         <span>Divisi PPP · Perum BULOG KC Bojonegoro</span>
-        <span>Dashboard Monitoring SPHP Beras 2026</span>
+        <span>Dashboard Monitoring Beras SPHP 2026</span>
       </footer>
     </div>
   </div>`;
@@ -121,46 +121,101 @@ function mountPppMap(d) {
     return true;
   });
 
-  host.innerHTML = `<div class="map-tiles"></div><div class="map-markers"></div><div class="map-popup" hidden></div><div class="map-controls"><button type="button" data-map-ctrl="in" aria-label="Perbesar">+</button><button type="button" data-map-ctrl="out" aria-label="Perkecil">−</button><button type="button" data-map-ctrl="fit" aria-label="Reset">${icon('expand')}</button></div><div class="map-count">${pts.length} titik pelanggan</div><div class="map-attribution"><span>SPHP Map</span> · © OpenStreetMap contributors</div>`;
+  // Kelompokkan titik yang koordinatnya hampir identik agar semua pelanggan di 1 lokasi bisa diklik
+  const groupsMap = new Map();
+  for (const p of pts) {
+    const key = `${p.lat.toFixed(5)},${p.lng.toFixed(5)}`;
+    if (!groupsMap.has(key)) groupsMap.set(key, []);
+    groupsMap.get(key).push(p);
+  }
+  const groups = [...groupsMap.values()];
+
+  host.innerHTML = `<div class="map-tiles"></div><div class="map-markers"></div><div class="map-popup" hidden></div><div class="map-controls"><button type="button" data-map-ctrl="in" aria-label="Perbesar" title="Perbesar (Zoom In)">+</button><button type="button" data-map-ctrl="out" aria-label="Perkecil" title="Perkecil (Zoom Out)">−</button><button type="button" data-map-ctrl="fit" aria-label="Tampilkan semua titik" title="Reset Zoom">${icon('expand')}</button></div><div class="map-count">${pts.length} pelanggan · ${groups.length} titik · Zoom <span id="ppp-zoom-lbl">10</span></div><div class="map-attribution"><span>SPHP Map</span> · © OpenStreetMap contributors</div>`;
   const tilePane = host.querySelector('.map-tiles');
   const markerPane = host.querySelector('.map-markers');
   const popup = host.querySelector('.map-popup');
+  const zoomLbl = host.querySelector('#ppp-zoom-lbl');
   const tiles = new Map();
 
   let zoom = 10;
   let center = { latitude: -7.12, longitude: 112.05 };
-  if (pts.length) {
-    const avgLat = pts.reduce((s, p) => s + p.lat, 0) / pts.length;
-    const avgLng = pts.reduce((s, p) => s + p.lng, 0) / pts.length;
-    center = { latitude: avgLat, longitude: avgLng };
-  }
 
-  const pins = pts.map(p => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = `ppp-pin ${p.hasShortInterval || p.hasNearby ? 'risk' : p.isPasar ? 'pasar' : ''}`;
-    btn.title = `${p.name} (${p.region})`;
-    btn.addEventListener('click', ev => {
-      ev.stopPropagation();
-      pins.forEach(x => x.classList.remove('selected'));
-      btn.classList.add('selected');
+  const fitBounds = () => {
+    if (!pts.length) {
+      zoom = 10;
+      center = { latitude: -7.12, longitude: 112.05 };
+      return;
+    }
+    let minLat = Infinity, maxLat = -Infinity, minLng = Infinity, maxLng = -Infinity;
+    for (const p of pts) {
+      if (p.lat < minLat) minLat = p.lat;
+      if (p.lat > maxLat) maxLat = p.lat;
+      if (p.lng < minLng) minLng = p.lng;
+      if (p.lng > maxLng) maxLng = p.lng;
+    }
+    center = { latitude: (minLat + maxLat) / 2, longitude: (minLng + maxLng) / 2 };
+    const w = host.clientWidth || 800;
+    const hgt = host.clientHeight || 500;
+    let best = 10;
+    for (let z = 16; z >= 8; z--) {
+      const p1 = project(maxLat, minLng, z);
+      const p2 = project(minLat, maxLng, z);
+      if (Math.abs(p2.x - p1.x) < w - 80 && Math.abs(p2.y - p1.y) < hgt - 80) {
+        best = z;
+        break;
+      }
+    }
+    zoom = best;
+  };
+  fitBounds();
+
+  const openGroupPopup = (grp, activeBtn) => {
+    pins.forEach(x => x.btn.classList.remove('selected'));
+    activeBtn.classList.add('selected');
+    const itemsHtml = grp.map(p => {
       const riskTags = [];
       if (p.hasShortInterval) riskTags.push('Jeda < 2 hari');
       if (p.hasNearby) riskTags.push('Lokasi berdekatan');
-      popup.innerHTML = `<button type="button" class="icon-btn" data-map-close style="position:absolute;top:8px;right:8px" aria-label="Tutup">${icon('x')}</button>
-        <div class="popup-head"><div><span class="badge ${riskTags.length ? 'red' : 'blue'}">${h(p.channel)}</span><h3>${h(p.name)}</h3><small>${h(p.id)} · ${h(p.region)} · ${h(p.zona)}</small></div></div>
-        <p style="font-size:11px;margin:6px 0">${h(p.address || '-')}</p>
-        <div class="popup-metrics"><div><span>Realisasi</span><b>${number(p.totalKg, state.unit)} ${state.unit}</b></div><div><span>Transaksi</span><b>${p.txCount} tx</b></div></div>
-        ${riskTags.length ? `<div style="margin-top:6px;font-size:10px;color:#dc2626;font-weight:600">Catatan Resiko: ${h(riskTags.join(' & '))}</div>` : ''}`;
-      popup.hidden = false;
+      const coordStr = `${Number(p.lat).toFixed(6)}, ${Number(p.lng).toFixed(6)}`;
+      return `<div class="ppp-popup-item">
+        <span class="badge ${riskTags.length ? 'red' : 'blue'}">${h(p.channel)}</span>
+        <h3>${h(p.name)}</h3>
+        <small><b>ID:</b> ${h(p.id)} · <b>Kabupaten:</b> ${h(p.region)}</small>
+        <small><b>Zona:</b> ${h(p.zona || 'Non Pasar')}</small>
+        <small><b>Alamat / Lokasi:</b> ${h(p.address || '-')}</small>
+        <small class="coordinate-line"><b>Koordinat:</b> ${h(coordStr)} · <a href="https://maps.google.com/?q=${encodeURIComponent(coordStr)}" target="_blank" rel="noopener" style="text-decoration:underline">Buka Maps</a></small>
+        <div class="popup-metrics"><div><span>Total Kuantum</span><b>${number(p.totalKg, state.unit)} ${state.unit}</b></div><div><span>Transaksi</span><b>${p.txCount} tx</b></div></div>
+        ${riskTags.length ? `<div style="margin-top:5px;font-size:10px;color:#dc2626;font-weight:600">Catatan Resiko: ${h(riskTags.join(' & '))}</div>` : ''}
+      </div>`;
+    }).join('');
+    popup.innerHTML = `<button type="button" class="icon-btn" data-map-close style="position:absolute;top:8px;right:8px" aria-label="Tutup">${icon('x')}</button>${grp.length > 1 ? `<div style="font-size:10px;font-weight:700;color:#0e7490;margin-bottom:4px">${grp.length} Pelanggan di Koordinat Ini</div>` : ''}${itemsHtml}`;
+    popup.hidden = false;
+    popup.style.display = 'block';
+  };
+
+  const pins = groups.map((grp, idx) => {
+    const first = grp[0];
+    const hasRisk = grp.some(p => p.hasShortInterval || p.hasNearby);
+    const hasPasar = grp.some(p => p.isPasar);
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.dataset.grpIdx = String(idx);
+    btn.className = `ppp-pin ${hasRisk ? 'risk' : hasPasar ? 'pasar' : ''} ${grp.length > 1 ? 'cluster' : ''}`;
+    btn.textContent = grp.length > 1 ? String(grp.length) : '';
+    btn.title = grp.length > 1 ? `${grp.length} pelanggan di lokasi ini (${first.zona})` : `${first.name} (${first.region})`;
+    btn.addEventListener('pointerdown', ev => ev.stopPropagation());
+    btn.addEventListener('click', ev => {
+      ev.stopPropagation();
+      openGroupPopup(grp, btn);
     });
     markerPane.append(btn);
-    return btn;
+    return { btn, lat: first.lat, lng: first.lng };
   });
 
   const draw = () => {
     const w = host.clientWidth || 800;
     const hgt = host.clientHeight || 500;
+    if (zoomLbl) zoomLbl.textContent = String(zoom);
     const cPx = project(center.latitude, center.longitude, zoom);
     const tlX = cPx.x - w / 2;
     const tlY = cPx.y - hgt / 2;
@@ -193,44 +248,94 @@ function mountPppMap(d) {
       if (!keep.has(k)) { img.remove(); tiles.delete(k); }
     }
 
-    pts.forEach((p, idx) => {
-      const pt = project(p.lat, p.lng, zoom);
+    pins.forEach(({ btn, lat, lng }) => {
+      const pt = project(lat, lng, zoom);
       const x = pt.x - tlX;
       const y = pt.y - tlY;
-      const pin = pins[idx];
-      if (x < -20 || y < -20 || x > w + 20 || y > hgt + 20) {
-        pin.style.display = 'none';
+      if (x < -24 || y < -24 || x > w + 24 || y > hgt + 24) {
+        btn.style.display = 'none';
       } else {
-        pin.style.display = '';
-        pin.style.left = `${x.toFixed(1)}px`;
-        pin.style.top = `${y.toFixed(1)}px`;
+        btn.style.display = '';
+        btn.style.left = `${x.toFixed(1)}px`;
+        btn.style.top = `${y.toFixed(1)}px`;
       }
     });
   };
 
   let drag = null;
+  const pointers = new Map();
+  let pinch = null;
+  const ptrDist = () => {
+    const p = [...pointers.values()];
+    return p.length < 2 ? 1 : Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y);
+  };
+
   host.addEventListener('pointerdown', ev => {
     if (ev.target.closest('button,.map-popup')) return;
-    drag = { x: ev.clientX, y: ev.clientY, c: project(center.latitude, center.longitude, zoom) };
+    pointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
     host.setPointerCapture(ev.pointerId);
+    if (pointers.size === 2) {
+      pinch = { dist: ptrDist(), zoom };
+      drag = null;
+    } else {
+      drag = { x: ev.clientX, y: ev.clientY, c: project(center.latitude, center.longitude, zoom), moved: false };
+    }
   });
   host.addEventListener('pointermove', ev => {
+    if (!pointers.has(ev.pointerId)) return;
+    pointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+    if (pointers.size === 2 && pinch) {
+      const nextZ = Math.max(7, Math.min(18, pinch.zoom + Math.round(Math.log2(ptrDist() / pinch.dist))));
+      if (Number.isFinite(nextZ) && nextZ !== zoom) { zoom = nextZ; draw(); }
+      return;
+    }
     if (!drag) return;
-    center = unproject(drag.c.x - (ev.clientX - drag.x), drag.c.y - (ev.clientY - drag.y), zoom);
+    const dx = ev.clientX - drag.x;
+    const dy = ev.clientY - drag.y;
+    if (Math.abs(dx) + Math.abs(dy) > 3) drag.moved = true;
+    center = unproject(drag.c.x - dx, drag.c.y - dy, zoom);
     draw();
   });
-  host.addEventListener('pointerup', ev => { drag = null; if (host.hasPointerCapture(ev.pointerId)) host.releasePointerCapture(ev.pointerId); });
+  const endPtr = ev => {
+    pointers.delete(ev.pointerId);
+    if (host.hasPointerCapture(ev.pointerId)) host.releasePointerCapture(ev.pointerId);
+    if (drag && !drag.moved && !ev.target.closest('button,.map-popup')) {
+      popup.hidden = true;
+      popup.style.display = 'none';
+      pins.forEach(x => x.btn.classList.remove('selected'));
+    }
+    drag = null;
+    pinch = null;
+  };
+  host.addEventListener('pointerup', endPtr);
+  host.addEventListener('pointercancel', endPtr);
+
+  host.addEventListener('wheel', ev => {
+    ev.preventDefault();
+    const nextZ = Math.max(7, Math.min(18, zoom + (ev.deltaY < 0 ? 1 : -1)));
+    if (nextZ !== zoom) {
+      zoom = nextZ;
+      draw();
+    }
+  }, { passive: false });
+
+  host.querySelector('.map-controls')?.addEventListener('pointerdown', ev => ev.stopPropagation());
   host.addEventListener('click', ev => {
     const ctrl = ev.target.closest('[data-map-ctrl]');
     if (ctrl) {
+      ev.stopPropagation();
       const act = ctrl.dataset.mapCtrl;
-      if (act === 'in') zoom = Math.min(17, zoom + 1);
+      if (act === 'in') zoom = Math.min(18, zoom + 1);
       else if (act === 'out') zoom = Math.max(7, zoom - 1);
-      else zoom = 10;
+      else fitBounds();
       draw();
       return;
     }
-    if (ev.target.closest('[data-map-close]')) popup.hidden = true;
+    if (ev.target.closest('[data-map-close]')) {
+      popup.hidden = true;
+      popup.style.display = 'none';
+      pins.forEach(x => x.btn.classList.remove('selected'));
+    }
   });
   requestAnimationFrame(draw);
 }
@@ -252,11 +357,11 @@ function render() {
 
   const d = apiPayload?.data || null;
   const body = isLoading && !d
-    ? `<div class="welcome-empty"><span class="spinner"></span><h1>Membaca data SPHP Beras…</h1></div>`
+    ? `<div class="welcome-empty"><span class="spinner"></span><h1>Membaca data Beras SPHP…</h1></div>`
     : pppDashboardView(d, state, state.unit);
 
   app.innerHTML = layout(body, d);
-  document.title = 'Penyaluran SPHP · Dashboard BULOG Bojonegoro';
+  document.title = 'Penyaluran Beras SPHP · Dashboard BULOG Bojonegoro';
 
   if (state.tab === 'map' && d) mountPppMap(d);
 

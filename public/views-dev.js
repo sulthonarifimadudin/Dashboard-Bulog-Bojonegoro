@@ -207,7 +207,7 @@ function renderPppSection(ppp) {
     <div class="dev-process-head">
       <div>
         <span class="dev-proc-kicker">PROSES 5 · DIVISI PPP</span>
-        <h3>Penyaluran SPHP Beras 2026</h3>
+        <h3>Penyaluran Beras SPHP 2026</h3>
       </div>
       ${badge(ok ? (ppp.mode === 'gsheets_live' ? 'Terhubung · Live' : 'Aktif · Snapshot Excel') : warn ? 'Fallback Lokal' : 'Gagal Terhubung', tone)}
     </div>

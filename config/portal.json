@@ -66,11 +66,11 @@
       "processes": [
         {
           "id": "ppp-sphp",
-          "name": "Monitoring Penyaluran SPHP Beras 2026",
-          "description": "Pantau realisasi SPHP Beras per kabupaten & saluran, tren harian/bulanan, Top 5 pelanggan per saluran, manajemen resiko, dan peta persebaran.",
+          "name": "Monitoring Penyaluran Beras SPHP 2026",
+          "description": "Pantau realisasi Beras SPHP per kabupaten & saluran, tren harian/bulanan, Top 5 pelanggan per saluran, manajemen resiko, dan peta persebaran.",
           "status": "active",
           "route": "/ppp.html",
-          "badge": "Aktif · SPHP Beras"
+          "badge": "Aktif · Beras SPHP"
         }
       ]
     },
