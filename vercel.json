@@ -4,7 +4,7 @@
   "functions": {
     "api/index.mjs": {
       "maxDuration": 30,
-      "includeFiles": "{config/**,server/**,data/runtime/clean-dataset-template.json}"
+      "includeFiles": "{config/**,server/**,data/runtime/clean-dataset-template.json,Data Dashboard SPHP Beras.xlsx}"
     }
   },
   "rewrites": [

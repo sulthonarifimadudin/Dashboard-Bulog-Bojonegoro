@@ -9,6 +9,7 @@ import { extractGoogle } from './adapters/google.mjs';
 import { extractAndTransformRebagLive } from './adapters/rebagLive.mjs';
 import { extractReprosesData } from './adapters/reprosesLive.mjs';
 import { extractPengadaanLive } from './adapters/pengadaanLive.mjs';
+import { extractPppLive } from './adapters/pppLive.mjs';
 import { transform } from './etl/transform.mjs';
 import { verifyPassword, createSessionToken, getSession, setSessionCookie, clearSessionCookie, readJsonBody, createDevToken, isDeveloperSession, setDevCookie, clearDevCookie } from './auth.mjs';
 
@@ -79,6 +80,16 @@ export function createRequestHandler(config, store, pipeline, getPort = () => co
     pengadaanCache = { data: fresh, fetchedAt: Date.now() };
     return fresh;
   };
+  let pppCache = { data: null, fetchedAt: 0 };
+  const loadPpp = async (force = false) => {
+    const ttl = Math.max(5, config.autoSyncSeconds || 10) * 1000;
+    if (!force && pppCache.data && Date.now() - pppCache.fetchedAt < ttl) {
+      return pppCache.data;
+    }
+    const fresh = await extractPppLive(config);
+    pppCache = { data: fresh, fetchedAt: Date.now() };
+    return fresh;
+  };
 
   return async (req, res) => {
     const port = getPort();
@@ -142,6 +153,7 @@ export function createRequestHandler(config, store, pipeline, getPort = () => co
         rebagCache.at = 0;
         reprosesCache.fetchedAt = 0;
         pengadaanCache.fetchedAt = 0;
+        pppCache.fetchedAt = 0;
         const result = await pipeline.run(trigger);
         json(200, { ok: true, trigger, ...result });
       } catch (e) {
@@ -395,6 +407,27 @@ export function createRequestHandler(config, store, pipeline, getPort = () => co
           pengadaanAudit = { status: 'error', error: e.message, sheetId: config.pengadaanMasterSheetId };
         }
 
+        let pppAudit = { status: 'unavailable', error: null };
+        try {
+          const pppData = await loadPpp(refresh);
+          pppAudit = {
+            status: pppData?.fallbackReason ? 'warning' : 'ok',
+            error: pppData?.fallbackReason || null,
+            mode: pppData?.mode || 'excel',
+            sheetId: pppData?.sheetId || null,
+            updatedAt: pppData?.updatedAt || new Date().toISOString(),
+            periodStart: pppData?.periodStart || null,
+            periodEnd: pppData?.periodEnd || null,
+            totalRows: pppData?.audit?.totalRows || 0,
+            customerCount: pppData?.summary?.customerCount || 0,
+            channelCount: pppData?.summary?.channelCount || 0,
+            missingCoordCount: pppData?.audit?.missingCoordCount || 0,
+            missingDateCount: pppData?.audit?.missingDateCount || 0
+          };
+        } catch (e) {
+          pppAudit = { status: 'error', error: e.message };
+        }
+
         const latestRun = gkpStatus?.latest || null;
         const etlHealthy = Boolean(gkpDataset) && latestRun?.status !== 'failed' && !gkpStatus?.stale;
         const dataQualityHealthy =
@@ -454,6 +487,12 @@ export function createRequestHandler(config, store, pipeline, getPort = () => co
               name: 'Divisi Pengadaan',
               processes: {
                 pengadaan: pengadaanAudit
+              }
+            },
+            ppp: {
+              name: 'Divisi PPP',
+              processes: {
+                sphp: pppAudit
               }
             }
           }
@@ -531,6 +570,41 @@ export function createRequestHandler(config, store, pipeline, getPort = () => co
         const head = ['No', 'Vendor / Mitra', 'Kategori', 'Wilayah', 'Desa', 'Kecamatan', 'Kemasan', 'S/D Kemarin (kg)', 'Hari Ini (kg)', 'Total S/D Hari Ini (kg)'];
         const rows = (c.vendors || []).map((v, i) => [i + 1, v.name, v.category, v.region, v.desa || '', v.kecamatan || '', v.kemasan || '', v.prevKg, v.todayKg, v.totalKg]);
         res.writeHead(200, { ...headers, 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': `attachment; filename="pengadaan-${komoditi}-vendor.csv"` });
+        res.end('\ufeff' + [head, ...rows].map(r => r.map(escapeCsv).join(',')).join('\r\n'));
+        return;
+      }
+
+      if (url.pathname === '/api/ppp' && req.method === 'GET') {
+        try {
+          const force = url.searchParams.get('refresh') === '1';
+          const data = await loadPpp(force);
+          json(200, { ok: true, data });
+        } catch (e) {
+          json(500, { ok: false, error: 'Gagal membaca data Divisi PPP: ' + e.message });
+        }
+        return;
+      }
+
+      if (url.pathname === '/api/ppp.csv' && req.method === 'GET') {
+        const type = url.searchParams.get('type') || 'customers';
+        const data = await loadPpp(false);
+        if (type === 'short_interval') {
+          const head = ['No', 'ID Pembeli', 'Nama Pelanggan', 'Saluran', 'Kabupaten', 'Zona', 'Tanggal 1', 'Tanggal 2', 'Selisih Hari', 'No SO 1', 'Kuantum 1 (kg)', 'No SO 2', 'Kuantum 2 (kg)'];
+          const rows = (data.risk?.shortIntervalTx || []).map((t, i) => [i + 1, t.customerId, t.customerName, t.channel, t.region, t.zona, t.prevDate, t.currDate, t.diffDays, t.prevSo, t.prevKg, t.currSo, t.currKg]);
+          res.writeHead(200, { ...headers, 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename="ppp-sphp-resiko-jeda-pendek.csv"' });
+          res.end('\ufeff' + [head, ...rows].map(r => r.map(escapeCsv).join(',')).join('\r\n'));
+          return;
+        }
+        if (type === 'nearby') {
+          const head = ['No', 'Jarak (m)', 'Zona Sama', 'ID Pelanggan A', 'Nama Pelanggan A', 'Saluran A', 'Alamat A', 'ID Pelanggan B', 'Nama Pelanggan B', 'Saluran B', 'Alamat B'];
+          const rows = (data.risk?.nearbyPairs || []).map((p, i) => [i + 1, p.distMeters, p.sameZona ? 'Ya' : 'Tidak', p.a.id, p.a.name, p.a.channel, p.a.address, p.b.id, p.b.name, p.b.channel, p.b.address]);
+          res.writeHead(200, { ...headers, 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename="ppp-sphp-resiko-lokasi-berdekatan.csv"' });
+          res.end('\ufeff' + [head, ...rows].map(r => r.map(escapeCsv).join(',')).join('\r\n'));
+          return;
+        }
+        const head = ['No', 'ID Pembeli', 'Nama Pelanggan', 'Saluran', 'Kabupaten', 'Zona / Pasar', 'Alamat', 'Jumlah Transaksi', 'Total Kuantum (kg)', 'Latitude', 'Longitude'];
+        const rows = (data.topCustomersByQty || []).map((c, i) => [i + 1, c.id, c.name, c.channel, c.region, c.zona, c.address, c.txCount, c.totalKg, c.lat ?? '', c.lng ?? '']);
+        res.writeHead(200, { ...headers, 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename="ppp-sphp-pelanggan.csv"' });
         res.end('\ufeff' + [head, ...rows].map(r => r.map(escapeCsv).join(',')).join('\r\n'));
         return;
       }

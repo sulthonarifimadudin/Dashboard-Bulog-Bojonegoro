@@ -42,7 +42,8 @@ const DIV_META = {
 const PROC_ICON = {
   'gkp-monitor': '<path d="M12 22V2"/><path d="M12 10C6 10 4 6 4 3c6 0 8 4 8 7"/><path d="M12 17c-6 0-8-4-8-7 6 0 8 4 8 7"/><path d="M12 14c6 0 8-4 8-7-6 0-8 4-8 7"/><path d="M12 21c6 0 8-4 8-7-6 0-8 4-8 7"/>',
   'rebag-monitor': '<path d="M3 7 12 2l9 5v10l-9 5-9-5Z"/><path d="M3 7l9 5 9-5"/><path d="M12 12v10"/><path d="M7 4l10 6"/>',
-  'ops-reproses': '<path d="M21 7v5h-5"/><path d="M3 17v-5h5"/><path d="M5.6 9A8 8 0 0 1 20 12"/><path d="M18.4 15A8 8 0 0 1 4 12"/>'
+  'ops-reproses': '<path d="M21 7v5h-5"/><path d="M3 17v-5h5"/><path d="M5.6 9A8 8 0 0 1 20 12"/><path d="M18.4 15A8 8 0 0 1 4 12"/>',
+  'ppp-sphp': '<path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 5-6"/>'
 };
 
 function svg(paths, cls = 'p-ico') {

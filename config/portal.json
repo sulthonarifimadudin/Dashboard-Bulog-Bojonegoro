@@ -65,18 +65,12 @@
       "description": "Pelayanan publik (PSO), pengelolaan Cadangan Beras Pemerintah (CBP), stabilisasi harga SPHP, dan penyaluran bantuan pangan.",
       "processes": [
         {
-          "id": "ppp-perencanaan",
-          "name": "Monitoring Perencanaan & Pengendalian Persediaan",
-          "description": "Pemantauan stok Cadangan Beras Pemerintah (CBP) di kompleks pergudangan dan penyaluran stabilisasi harga (SPHP).",
-          "status": "planned",
-          "badge": "Segera Hadir"
-        },
-        {
-          "id": "ppp-proyeksi",
-          "name": "Monitoring Proyeksi Kebutuhan Stok Wilayah",
-          "description": "Monitoring penyaluran beras Bantuan Pangan, program pemerintah, serta cadangan tanggap darurat wilayah.",
-          "status": "planned",
-          "badge": "Segera Hadir"
+          "id": "ppp-sphp",
+          "name": "Monitoring Penyaluran SPHP Beras 2026",
+          "description": "Pantau realisasi SPHP Beras per kabupaten & saluran, tren harian/bulanan, Top 5 pelanggan per saluran, manajemen resiko, dan peta persebaran.",
+          "status": "active",
+          "route": "/ppp.html",
+          "badge": "Aktif · SPHP Beras"
         }
       ]
     },

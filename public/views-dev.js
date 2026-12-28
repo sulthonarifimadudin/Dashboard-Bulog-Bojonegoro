@@ -198,11 +198,36 @@ function renderPengadaanSection(pgd, auditData) {
   </section>`;
 }
 
+function renderPppSection(ppp) {
+  const ok = ppp?.status === 'ok';
+  const warn = ppp?.status === 'warning';
+  const tone = ok ? 'green' : warn ? 'amber' : 'red';
+  return `
+  <section class="dev-process-block">
+    <div class="dev-process-head">
+      <div>
+        <span class="dev-proc-kicker">PROSES 5 · DIVISI PPP</span>
+        <h3>Penyaluran SPHP Beras 2026</h3>
+      </div>
+      ${badge(ok ? (ppp.mode === 'gsheets_live' ? 'Terhubung · Live' : 'Aktif · Snapshot Excel') : warn ? 'Fallback Lokal' : 'Gagal Terhubung', tone)}
+    </div>
+    ${ppp?.status && ppp.status !== 'error' ? `
+    <div class="quality-stats">
+      <div>${icon('file')}<strong>${number(ppp.totalRows || 0)}</strong><span>Total baris Data Mentah</span></div>
+      <div>${icon('users')}<strong>${number(ppp.customerCount || 0)}</strong><span>Pelanggan unik (${ppp.channelCount || 0} saluran)</span></div>
+      <div>${icon('pin')}<strong>${number(ppp.missingCoordCount || 0)}</strong><span>Baris tanpa koordinat</span></div>
+      <div>${icon('clock')}<strong>${number(ppp.missingDateCount || 0)}</strong><span>Baris tanpa tanggal</span></div>
+    </div>
+    ` : `<div class="notice error">${icon('alert')}<div><strong>Gagal memuat audit Divisi PPP</strong><p>${h(ppp?.error || 'Data belum tersedia.')}</p></div></div>`}
+  </section>`;
+}
+
 function renderHealthOverview(auditData) {
   const hlt = auditData?.health || {};
   const op = auditData?.divisions?.operasi?.processes || {};
   const pgd = auditData?.divisions?.pengadaan?.processes?.pengadaan;
-  const activeOk = [op.gkp?.status === 'ok', op.rebag?.status === 'ok', op.reproses?.status === 'ok', pgd?.status === 'ok'].filter(Boolean).length;
+  const ppp = auditData?.divisions?.ppp?.processes?.sphp;
+  const activeOk = [op.gkp?.status === 'ok', op.rebag?.status === 'ok', op.reproses?.status === 'ok', pgd?.status === 'ok', ppp?.status === 'ok'].filter(Boolean).length;
   const gkpIssues = op.gkp?.dataset?.issues?.filter(i => ['warning', 'error'].includes(i.severity)).length || 0;
   const totalIssues = gkpIssues + (op.rebag?.unmappedCount || 0) + (op.reproses?.issueCount || 0) + (pgd?.missingDateTxCount || 0);
 
@@ -228,9 +253,9 @@ function renderHealthOverview(auditData) {
     </div>
     <div>
       ${icon('database')}
-      <strong>${activeOk} / 4</strong>
+      <strong>${activeOk} / 5</strong>
       <span>Proses Aktif Tersambung</span>
-      <small class="block muted" style="margin-top:4px">Operasi (Master Operasi) · Pengadaan (Master Pengadaan)</small>
+      <small class="block muted" style="margin-top:4px">Operasi (3) · Pengadaan (1) · PPP (1)</small>
     </div>
   </section>`;
 }
@@ -266,11 +291,12 @@ export function devAuditView({ auditData, loading, error, state, helpers }) {
           <p>Pantau kesehatan ETL, kelengkapan kualitas data, dan status koneksi realtime untuk Divisi Operasi &amp; Divisi Pengadaan.</p>
         </div>
         <div class="portal-pills" role="tablist">
-          <button type="button" class="portal-pill ${procFilter === 'all' ? 'active' : ''}" data-action="dev-proc-filter" data-proc="all">Semua (4)</button>
+          <button type="button" class="portal-pill ${procFilter === 'all' ? 'active' : ''}" data-action="dev-proc-filter" data-proc="all">Semua (5)</button>
           <button type="button" class="portal-pill ${procFilter === 'gkp' ? 'active' : ''}" data-action="dev-proc-filter" data-proc="gkp">Pengolahan GKP</button>
           <button type="button" class="portal-pill ${procFilter === 'rebag' ? 'active' : ''}" data-action="dev-proc-filter" data-proc="rebag">Rebagging</button>
           <button type="button" class="portal-pill ${procFilter === 'reproses' ? 'active' : ''}" data-action="dev-proc-filter" data-proc="reproses">Reproses</button>
           <button type="button" class="portal-pill ${procFilter === 'pengadaan' ? 'active' : ''}" data-action="dev-proc-filter" data-proc="pengadaan">Pengadaan</button>
+          <button type="button" class="portal-pill ${procFilter === 'ppp' ? 'active' : ''}" data-action="dev-proc-filter" data-proc="ppp">Divisi PPP</button>
         </div>
       </section>
 
@@ -281,6 +307,7 @@ export function devAuditView({ auditData, loading, error, state, helpers }) {
         ${procFilter === 'all' || procFilter === 'rebag' ? renderRebagSection(op.rebag) : ''}
         ${procFilter === 'all' || procFilter === 'reproses' ? renderReprosesSection(op.reproses) : ''}
         ${procFilter === 'all' || procFilter === 'pengadaan' ? renderPengadaanSection(pgd, auditData) : ''}
+        ${procFilter === 'all' || procFilter === 'ppp' ? renderPppSection(auditData?.divisions?.ppp?.processes?.sphp) : ''}
       </div>`}
     </main>
   </div>`;

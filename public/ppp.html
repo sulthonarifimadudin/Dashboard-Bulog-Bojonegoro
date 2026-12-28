@@ -1,0 +1,637 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0e7490">
+  <meta name="description" content="Dashboard Monitoring Divisi PPP · Penyaluran SPHP Beras BULOG KC Bojonegoro.">
+  <title>Penyaluran SPHP · Dashboard BULOG Bojonegoro</title>
+  <link rel="icon" type="image/x-icon" href="/favicon.ico?v=bulog">
+  <link rel="shortcut icon" type="image/x-icon" href="/favicon.ico?v=bulog">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/v2.css">
+  <script>if(localStorage.getItem('bulog-theme')==='dark')document.documentElement.setAttribute('data-theme','dark');</script>
+  <style>
+    /* === Nuansa Cyan / Biru Laut Khusus Divisi PPP === */
+    :root {
+      --ppp-900: #164e63;
+      --ppp-800: #155e75;
+      --ppp-700: #0e7490;
+      --ppp-600: #0891b2;
+      --ppp-500: #06b6d4;
+      --ppp-100: #e6f6fa;
+      --ppp-50:  #f2fafc;
+      --ppp-border: #b7e3ee;
+    }
+
+    body.ppp-theme {
+      --blue: var(--ppp-700);
+      --blue-dark: var(--ppp-900);
+      --accent: var(--ppp-600);
+      background: #f2fafc;
+    }
+
+    body.ppp-theme .sidebar {
+      background: linear-gradient(180deg, #0b3c4b 0%, #0e586e 55%, #155e75 100%);
+      border-right-color: rgba(183, 227, 238, 0.16);
+    }
+
+    body.ppp-theme .sidebar .workspace {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(183, 227, 238, 0.2);
+    }
+
+    body.ppp-theme .sidebar .workspace-mark {
+      background: #22d3ee;
+      color: #083344;
+    }
+
+    body.ppp-theme .sidebar .workspace-dot {
+      background: #67e8f9;
+    }
+
+    body.ppp-theme .sidebar .nav-caption {
+      color: #a5f3fc;
+      opacity: .78;
+    }
+
+    body.ppp-theme .sidebar .nav-item.active,
+    body.ppp-theme .sidebar .nav-item:hover {
+      background: rgba(34, 211, 238, 0.2);
+      color: #ffffff;
+    }
+
+    body.ppp-theme .sidebar .nav-item.active {
+      background: #0891b2 !important;
+      box-shadow: 0 4px 12px rgba(14, 116, 144, 0.35);
+    }
+
+    body.ppp-theme .sidebar .sidebar-bottom {
+      border-top-color: rgba(183, 227, 238, 0.16);
+    }
+
+    body.ppp-theme .sidebar .sidebar-bottom strong { color: #ecfeff; }
+    body.ppp-theme .sidebar .sidebar-bottom small,
+    body.ppp-theme .sidebar .version { color: #a5f3fc; opacity: .82; }
+
+    body.ppp-theme .topbar { border-bottom: 1px solid #cceaf2; }
+    body.ppp-theme .breadcrumb b,
+    body.ppp-theme .mobile-menu .icon,
+    body.ppp-theme .eyebrow { color: var(--ppp-700); }
+
+    body.ppp-theme .topbar-right .btn {
+      color: var(--ppp-800);
+      border-color: var(--ppp-border);
+    }
+    body.ppp-theme .topbar-right .btn:hover {
+      background: var(--ppp-50);
+      border-color: #67e8f9;
+    }
+    body.ppp-theme .topbar .btn.ghost {
+      color: #2b5f70;
+      border-color: transparent;
+    }
+    body.ppp-theme .topbar .btn.ghost:hover {
+      background: var(--ppp-100);
+      color: var(--ppp-800);
+    }
+
+    body.ppp-theme .btn.primary {
+      background: var(--ppp-700);
+      border-color: var(--ppp-700);
+      color: #fff;
+    }
+    body.ppp-theme .btn.primary:hover:not(:disabled) {
+      background: var(--ppp-800);
+      border-color: var(--ppp-800);
+    }
+
+    body.ppp-theme .unit-switch button.active {
+      background: var(--ppp-700);
+      color: #fff;
+    }
+
+    body.ppp-theme .local-badge,
+    body.ppp-theme .count-pill {
+      background: var(--ppp-100);
+      color: var(--ppp-800);
+      border-color: var(--ppp-border);
+    }
+
+    body.ppp-theme .year-badge {
+      background: transparent;
+      color: #3d6b7c;
+      border-left: 1px solid #cceaf2;
+    }
+
+    body.ppp-theme .avatar { background: var(--ppp-700); }
+
+    body.ppp-theme .sync-strip {
+      border-color: #c2e7f1;
+      background: #f5fbfd;
+    }
+    body.ppp-theme .sync-strip b { color: var(--ppp-700); }
+    body.ppp-theme .sync-strip .status-dot {
+      background: #0891b2;
+      box-shadow: 0 0 0 3px rgba(8, 145, 178, 0.18);
+    }
+
+    .ppp-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .ppp-kpi {
+      background: #fff;
+      border: 1px solid #cdeaf2;
+      border-radius: 12px;
+      padding: 15px 17px;
+      position: relative;
+      overflow: hidden;
+      min-width: 0;
+    }
+    .ppp-kpi::before {
+      content: '';
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 4px;
+      background: linear-gradient(180deg, #06b6d4, #0e7490);
+    }
+    .ppp-kpi-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .ppp-kpi-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: #3d6675;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+    }
+    .ppp-kpi-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: #e6f6fa;
+      color: #0e7490;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .ppp-kpi-value {
+      font-size: clamp(18px, 2vw, 24px);
+      font-weight: 700;
+      color: #164e63;
+      margin: 4px 0 5px;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+      word-break: break-word;
+    }
+    .ppp-kpi-value span {
+      font-size: 12px;
+      font-weight: 600;
+      color: #0e7490;
+      margin-left: 4px;
+    }
+    .ppp-kpi-sub {
+      font-size: 11px;
+      color: #4d7484;
+    }
+
+    body.ppp-theme .panel { border-color: #cdeaf2; }
+    body.ppp-theme .partner-code { background: #e6f6fa; color: #0e7490; }
+    body.ppp-theme .badge.blue { background: #e6f6fa; color: #0e7490; }
+    body.ppp-theme .checkbox-label input { accent-color: #0e7490; }
+
+    .ppp-region-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      padding: 4px 20px 20px;
+    }
+    .ppp-region-card {
+      background: #f5fbfd;
+      border: 1px solid #c2e7f1;
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .ppp-region-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .ppp-region-head b { color: #164e63; font-size: 14px; }
+    .ppp-pct-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #cffafe;
+      color: #155e75;
+    }
+    .ppp-pct-pill.over { background: #0e7490; color: #fff; }
+    .ppp-progress-track {
+      height: 10px;
+      background: #dff3f8;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 8px 0 10px;
+    }
+    .ppp-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #06b6d4, #0e7490);
+      border-radius: 999px;
+    }
+    .ppp-region-meta {
+      display: grid;
+      gap: 3px;
+      font-size: 11px;
+      color: #3d6675;
+    }
+    .ppp-region-meta b { color: #164e63; font-variant-numeric: tabular-nums; }
+
+    .ppp-channel-list {
+      padding: 4px 20px 20px;
+      display: grid;
+      gap: 10px;
+    }
+    .ppp-channel-row {
+      display: grid;
+      grid-template-columns: minmax(180px, 1.3fr) minmax(120px, 2fr) auto;
+      gap: 12px;
+      align-items: center;
+      font-size: 12px;
+    }
+    .ppp-channel-name b { display: block; color: #164e63; font-size: 12px; }
+    .ppp-channel-name small { color: #527a8a; font-size: 10.5px; }
+    .ppp-channel-bar {
+      height: 12px;
+      background: #e6f6fa;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .ppp-channel-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #0891b2, #06b6d4);
+      border-radius: 999px;
+    }
+    .ppp-channel-val {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .ppp-channel-val b { color: #164e63; font-size: 12px; display: block; }
+    .ppp-channel-val small { color: #0e7490; font-size: 10.5px; font-weight: 600; }
+
+    .ppp-chart-scroll { overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; }
+    .ppp-bar-chart {
+      padding: 4px 20px 18px;
+      display: flex;
+      gap: 8px;
+      align-items: flex-end;
+      min-height: 220px;
+      min-width: 580px;
+    }
+    .ppp-bar-col {
+      flex: 1 1 0;
+      min-width: 36px;
+      display: grid;
+      justify-items: center;
+      gap: 6px;
+      align-self: end;
+    }
+    .ppp-bar-val {
+      font-size: 9.5px;
+      font-weight: 600;
+      color: #155e75;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .ppp-bar-track-v {
+      width: 100%;
+      max-width: 34px;
+      height: 150px;
+      background: #e6f6fa;
+      border-radius: 7px 7px 4px 4px;
+      display: flex;
+      align-items: flex-end;
+      overflow: hidden;
+    }
+    .ppp-bar-fill-v {
+      width: 100%;
+      background: linear-gradient(180deg, #22d3ee, #0e7490);
+      border-radius: 7px 7px 0 0;
+      min-height: 2px;
+    }
+    .ppp-bar-fill-v.zero { background: #cfeaf2; min-height: 2px; }
+    .ppp-bar-lbl { font-size: 10px; font-weight: 600; color: #3d6675; white-space: nowrap; }
+
+    .ppp-legend-pills { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+    .ppp-leg-item { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 600; color: #164e63; }
+    .ppp-leg-item i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+
+    .ppp-reg-matrix {
+      min-width: 820px;
+      padding: 6px 20px 18px;
+      display: grid;
+      gap: 4px;
+    }
+    .ppp-reg-plot,
+    .ppp-reg-data-row {
+      display: grid;
+      grid-template-columns: 105px repeat(12, minmax(54px, 1fr));
+      gap: 6px;
+      align-items: center;
+    }
+    .ppp-reg-plot { align-items: end; padding-bottom: 6px; border-bottom: 1px solid #d7eef5; margin-bottom: 4px; }
+    .ppp-reg-col {
+      display: grid;
+      justify-items: center;
+      gap: 6px;
+      padding: 6px 4px 2px;
+      border-radius: 8px;
+      transition: background .15s ease;
+    }
+    .ppp-reg-col:hover { background: #eef9fc; }
+    .ppp-reg-bars {
+      width: 100%;
+      height: 150px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 4px;
+      background-image: linear-gradient(to top, rgba(14,116,144,.08) 1px, transparent 1px);
+      background-size: 100% 37.5px;
+    }
+    .ppp-reg-bars > span {
+      width: 10px;
+      border-radius: 4px 4px 0 0;
+      display: block;
+      transition: height .25s ease;
+    }
+    .ppp-seg-bjn { background: #0e7490; }
+    .ppp-seg-lmg { background: #06b6d4; }
+    .ppp-seg-tbn { background: #f59e0b; }
+    .ppp-reg-month { font-size: 11px; font-weight: 700; color: #164e63; }
+    .ppp-reg-data-row { padding: 4px 0; border-radius: 6px; }
+    .ppp-reg-data-row:hover { background: #f4fbfd; }
+    .ppp-reg-label-col {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #3d6675;
+      position: sticky;
+      left: 0;
+      background: #fff;
+      z-index: 2;
+      padding-right: 6px;
+    }
+    .ppp-reg-label-col i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+    .ppp-reg-cell {
+      text-align: center;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: #155e75;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .ppp-split-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .ppp-split-grid .panel { margin-bottom: 0; }
+
+    .ppp-subtabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .ppp-chip {
+      border: 1px solid #b7e3ee;
+      background: #fff;
+      color: #155e75;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .ppp-chip.active {
+      background: #0e7490;
+      color: #fff;
+      border-color: #0e7490;
+    }
+
+    .ppp-map-box {
+      position: relative;
+      height: 500px;
+      background: #e6f6fa;
+      border-top: 1px solid #cdeaf2;
+      overflow: hidden;
+      user-select: none;
+      touch-action: none;
+    }
+    .ppp-pin {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      margin: -7px 0 0 -7px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      background: #0e7490;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+      cursor: pointer;
+      padding: 0;
+    }
+    .ppp-pin.pasar { background: #0284c7; }
+    .ppp-pin.risk { background: #dc2626; width: 16px; height: 16px; margin: -8px 0 0 -8px; }
+    .ppp-pin.selected { transform: scale(1.45); z-index: 5; outline: 2px solid #f59e0b; }
+
+    /* Dark Mode Overrides untuk Divisi PPP (Cyan Gelap Elegan) */
+    html[data-theme="dark"] body.ppp-theme {
+      background: #07161c;
+      color: #e0f5fa;
+    }
+    html[data-theme="dark"] body.ppp-theme .main-shell {
+      background: radial-gradient(circle at 15% 0%, rgba(8, 145, 178, 0.16) 0%, transparent 45%), #07161c;
+    }
+    html[data-theme="dark"] body.ppp-theme .sidebar {
+      background: linear-gradient(180deg, #06181f 0%, #092935 60%, #0c3645 100%);
+      border-right-color: #164252;
+    }
+    html[data-theme="dark"] body.ppp-theme .topbar {
+      background: rgba(9, 28, 36, 0.92);
+      border-bottom-color: #164252;
+    }
+    html[data-theme="dark"] body.ppp-theme .breadcrumb,
+    html[data-theme="dark"] body.ppp-theme .breadcrumb .icon { color: #7db4c4; }
+    html[data-theme="dark"] body.ppp-theme .breadcrumb b,
+    html[data-theme="dark"] body.ppp-theme .mobile-menu .icon,
+    html[data-theme="dark"] body.ppp-theme .eyebrow { color: #22d3ee; }
+
+    html[data-theme="dark"] body.ppp-theme .btn {
+      background: #0d2a36;
+      border-color: #184a5c;
+      color: #cffafe;
+    }
+    html[data-theme="dark"] body.ppp-theme .btn:hover:not(:disabled) {
+      background: #133949;
+      border-color: #22667f;
+    }
+    html[data-theme="dark"] body.ppp-theme .btn.primary {
+      background: #06b6d4;
+      border-color: #06b6d4;
+      color: #083344;
+      font-weight: 700;
+    }
+    html[data-theme="dark"] body.ppp-theme .btn.ghost {
+      background: transparent;
+      border-color: transparent;
+      color: #a5f3fc;
+    }
+    html[data-theme="dark"] body.ppp-theme .btn.ghost:hover { background: rgba(34, 211, 238, 0.12); }
+
+    html[data-theme="dark"] body.ppp-theme .unit-switch {
+      background: #0b242e;
+      border-color: #164252;
+    }
+    html[data-theme="dark"] body.ppp-theme .unit-switch button { color: #7db4c4; }
+    html[data-theme="dark"] body.ppp-theme .unit-switch button.active {
+      background: #06b6d4;
+      color: #083344;
+      font-weight: 700;
+    }
+    html[data-theme="dark"] body.ppp-theme .local-badge,
+    html[data-theme="dark"] body.ppp-theme .count-pill {
+      background: #0e2e3b;
+      border-color: #1b4f63;
+      color: #67e8f9;
+    }
+    html[data-theme="dark"] body.ppp-theme .year-badge {
+      background: transparent;
+      border-left: 1px solid #164252;
+      color: #7db4c4;
+    }
+    html[data-theme="dark"] body.ppp-theme .dash-theme-btn {
+      background: #0d2a36;
+      border-color: #184a5c;
+      color: #fde68a;
+    }
+    html[data-theme="dark"] body.ppp-theme .avatar { background: #06b6d4; color: #083344; }
+
+    html[data-theme="dark"] body.ppp-theme .ppp-kpi,
+    html[data-theme="dark"] body.ppp-theme .ppp-region-card,
+    html[data-theme="dark"] body.ppp-theme .panel,
+    html[data-theme="dark"] body.ppp-theme .sync-strip {
+      background: #0b1f28;
+      border-color: #164252;
+    }
+    html[data-theme="dark"] body.ppp-theme .sync-strip b { color: #22d3ee; }
+    html[data-theme="dark"] body.ppp-theme .ppp-kpi-value,
+    html[data-theme="dark"] body.ppp-theme .ppp-region-head b,
+    html[data-theme="dark"] body.ppp-theme .ppp-region-meta b,
+    html[data-theme="dark"] body.ppp-theme .ppp-channel-name b,
+    html[data-theme="dark"] body.ppp-theme .ppp-channel-val b,
+    html[data-theme="dark"] body.ppp-theme .ppp-bar-val,
+    html[data-theme="dark"] body.ppp-theme .ppp-reg-month,
+    html[data-theme="dark"] body.ppp-theme .ppp-reg-cell,
+    html[data-theme="dark"] body.ppp-theme .ppp-leg-item,
+    html[data-theme="dark"] body.ppp-theme .page-heading h1,
+    html[data-theme="dark"] body.ppp-theme .panel-heading h2 { color: #cffafe; }
+    html[data-theme="dark"] body.ppp-theme .ppp-kpi-value span,
+    html[data-theme="dark"] body.ppp-theme .ppp-channel-val small { color: #22d3ee; }
+    html[data-theme="dark"] body.ppp-theme .ppp-kpi-label,
+    html[data-theme="dark"] body.ppp-theme .ppp-kpi-sub,
+    html[data-theme="dark"] body.ppp-theme .ppp-region-meta,
+    html[data-theme="dark"] body.ppp-theme .ppp-channel-name small,
+    html[data-theme="dark"] body.ppp-theme .ppp-bar-lbl,
+    html[data-theme="dark"] body.ppp-theme .page-heading p,
+    html[data-theme="dark"] body.ppp-theme .panel-heading p,
+    html[data-theme="dark"] body.ppp-theme .sync-strip,
+    html[data-theme="dark"] body.ppp-theme .table-bottom,
+    html[data-theme="dark"] body.ppp-theme .pagination > span,
+    html[data-theme="dark"] body.ppp-theme .checkbox-label,
+    html[data-theme="dark"] body.ppp-theme .footer { color: #7db4c4; }
+    html[data-theme="dark"] body.ppp-theme .footer { background: #07161c; border-top-color: #164252; }
+    html[data-theme="dark"] body.ppp-theme .ppp-kpi-icon { background: #0f3442; color: #22d3ee; }
+    html[data-theme="dark"] body.ppp-theme .partner-code,
+    html[data-theme="dark"] body.ppp-theme .badge.blue { background: rgba(6, 182, 212, 0.2); color: #67e8f9; }
+    html[data-theme="dark"] body.ppp-theme .ppp-pct-pill { background: rgba(6, 182, 212, 0.2); color: #67e8f9; }
+    html[data-theme="dark"] body.ppp-theme .ppp-pct-pill.over { background: #06b6d4; color: #083344; }
+    html[data-theme="dark"] body.ppp-theme .ppp-progress-track,
+    html[data-theme="dark"] body.ppp-theme .ppp-channel-bar,
+    html[data-theme="dark"] body.ppp-theme .ppp-bar-track-v { background: #103240; }
+    html[data-theme="dark"] body.ppp-theme .ppp-bar-fill-v.zero { background: #164252; }
+    html[data-theme="dark"] body.ppp-theme .ppp-reg-plot { border-bottom-color: #164252; }
+    html[data-theme="dark"] body.ppp-theme .ppp-reg-label-col { color: #7db4c4; background: #0b1f28; }
+    html[data-theme="dark"] body.ppp-theme .ppp-reg-col:hover,
+    html[data-theme="dark"] body.ppp-theme .ppp-reg-data-row:hover { background: rgba(34, 211, 238, 0.08); }
+    html[data-theme="dark"] body.ppp-theme .ppp-map-box { background: #08181f; border-top-color: #164252; }
+    html[data-theme="dark"] body.ppp-theme .map-controls button { background: #0d2a36; border-color: #184a5c; color: #cffafe; }
+    html[data-theme="dark"] body.ppp-theme .map-count { background: rgba(11, 31, 40, 0.92); color: #67e8f9; border-color: #164252; }
+    html[data-theme="dark"] body.ppp-theme .checkbox-label input { accent-color: #06b6d4; }
+    html[data-theme="dark"] body.ppp-theme .ppp-chip {
+      background: #0b1f28;
+      border-color: #164252;
+      color: #a5f3fc;
+    }
+    html[data-theme="dark"] body.ppp-theme .ppp-chip.active {
+      background: #06b6d4;
+      border-color: #06b6d4;
+      color: #083344;
+    }
+    html[data-theme="dark"] body.ppp-theme .search-field,
+    html[data-theme="dark"] body.ppp-theme select,
+    html[data-theme="dark"] body.ppp-theme input[type="search"] {
+      background: #08181f;
+      border-color: #164252;
+      color: #cffafe;
+    }
+    html[data-theme="dark"] body.ppp-theme thead { background: #0e2934; }
+    html[data-theme="dark"] body.ppp-theme th { color: #67e8f9; border-color: #164252; }
+    html[data-theme="dark"] body.ppp-theme td { color: #cffafe; border-bottom-color: #11313e; }
+    html[data-theme="dark"] body.ppp-theme tbody tr:hover { background: rgba(34, 211, 238, 0.07); }
+
+    @media (max-width: 1100px) {
+      .ppp-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .ppp-region-grid { grid-template-columns: 1fr; }
+      .ppp-split-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .ppp-kpi-grid { grid-template-columns: 1fr; }
+      .ppp-channel-row { grid-template-columns: 1fr; gap: 6px; }
+      .ppp-channel-val { text-align: left; }
+      .ppp-region-grid, .ppp-channel-list { padding: 4px 14px 16px; }
+      .ppp-reg-matrix { padding: 6px 12px 14px; }
+      .ppp-subtabs { gap: 6px; }
+      .ppp-chip { flex: 1 1 100%; text-align: center; font-size: 11px; padding: 7px 10px; }
+      body.ppp-theme .panel-heading .filter-group { width: 100%; }
+      body.ppp-theme .panel-heading .filter-group select { width: 100%; }
+      .ppp-map-box { height: 360px; }
+      .ppp-map-box .map-popup { max-width: calc(100% - 20px); left: 10px; right: 10px; bottom: 10px; top: auto; }
+    }
+  </style>
+</head>
+<body class="ppp-theme">
+  <div id="app">
+    <div class="boot">
+      <div class="boot-mark" style="background:#0e7490">PPP</div>
+      <h1>Menyiapkan Dashboard Divisi PPP</h1>
+      <p>Memuat data penyaluran SPHP Beras 2026…</p>
+      <span class="spinner"></span>
+    </div>
+  </div>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="/ppp-app.js"></script>
+</body>
+</html>
